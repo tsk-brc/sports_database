@@ -1,0 +1,82 @@
+class Sport < ApplicationRecord
+  has_many :players, dependent: :restrict_with_error
+  has_many :teams, dependent: :restrict_with_error
+  has_many :daily_records, dependent: :restrict_with_error
+  has_many :yearly_records, dependent: :restrict_with_error
+
+  validates :name, presence: true, uniqueness: true
+  validates :code, presence: true, uniqueness: true, format: { with: /\A[A-Z]{2,4}\z/ }
+
+  scope :ordered, -> { order(:name) }
+
+  # 競技ごとの統計フィールド定義
+  def stat_fields
+    case code
+    when 'MLB', 'NPB'
+      {
+        batting: %w[at_bats hits home_runs rbis runs stolen_bases doubles triples walks strikeouts],
+        pitching: %w[innings_pitched hits_allowed runs_allowed earned_runs walks_allowed strikeouts wins losses saves]
+      }
+    when 'NBA'
+      {
+        offense: %w[points field_goals field_goal_attempts three_pointers three_point_attempts free_throws free_throw_attempts],
+        defense: %w[rebounds offensive_rebounds defensive_rebounds assists steals blocks turnovers fouls]
+      }
+    when 'NFL'
+      {
+        offense: %w[passing_yards passing_attempts passing_completions passing_touchdowns interceptions rushing_yards rushing_attempts rushing_touchdowns],
+        defense: %w[tackles sacks interceptions fumbles_forced fumbles_recovered]
+      }
+    else
+      {}
+    end
+  end
+
+  # 競技ごとの計算メソッド
+  def calculate_stats(stats, stat_type)
+    case code
+    when 'MLB', 'NPB'
+      case stat_type
+      when 'batting_average'
+        return 0.0 if stats['at_bats'].nil? || stats['at_bats'].zero?
+        (stats['hits'].to_f / stats['at_bats']).round(3)
+      when 'slugging_percentage'
+        return 0.0 if stats['at_bats'].nil? || stats['at_bats'].zero?
+        total_bases = stats['hits'].to_i + stats['doubles'].to_i + (stats['triples'].to_i * 2) + (stats['home_runs'].to_i * 3)
+        (total_bases.to_f / stats['at_bats']).round(3)
+      when 'on_base_percentage'
+        return 0.0 if stats['at_bats'].nil? || stats['at_bats'].zero?
+        plate_appearances = stats['at_bats'].to_i + stats['walks'].to_i
+        return 0.0 if plate_appearances.zero?
+        ((stats['hits'].to_i + stats['walks'].to_i).to_f / plate_appearances).round(3)
+      end
+    when 'NBA'
+      case stat_type
+      when 'field_goal_percentage'
+        return 0.0 if stats['field_goal_attempts'].nil? || stats['field_goal_attempts'].zero?
+        (stats['field_goals'].to_f / stats['field_goal_attempts']).round(3)
+      when 'three_point_percentage'
+        return 0.0 if stats['three_point_attempts'].nil? || stats['three_point_attempts'].zero?
+        (stats['three_pointers'].to_f / stats['three_point_attempts']).round(3)
+      when 'free_throw_percentage'
+        return 0.0 if stats['free_throw_attempts'].nil? || stats['free_throw_attempts'].zero?
+        (stats['free_throws'].to_f / stats['free_throw_attempts']).round(3)
+      end
+    when 'NFL'
+      case stat_type
+      when 'completion_percentage'
+        return 0.0 if stats['passing_attempts'].nil? || stats['passing_attempts'].zero?
+        (stats['passing_completions'].to_f / stats['passing_attempts']).round(3)
+      when 'passer_rating'
+        # 簡略化したパサー評価
+        return 0.0 if stats['passing_attempts'].nil? || stats['passing_attempts'].zero?
+        yards_per_attempt = stats['passing_yards'].to_f / stats['passing_attempts']
+        completion_pct = stats['passing_completions'].to_f / stats['passing_attempts']
+        td_pct = stats['passing_touchdowns'].to_f / stats['passing_attempts']
+        int_pct = stats['interceptions'].to_f / stats['passing_attempts']
+        
+        ((yards_per_attempt * 0.25) + (completion_pct * 100) + (td_pct * 20) - (int_pct * 25)).round(1)
+      end
+    end
+  end
+end 
