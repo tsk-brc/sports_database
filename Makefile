@@ -1,0 +1,76 @@
+.PHONY: help setup start stop restart logs clean reset seed migrate
+
+# デフォルトターゲット
+help:
+	@echo "Sports Database Management Commands"
+	@echo "=================================="
+	@echo "setup    - Initial setup (build, start, migrate, seed)"
+	@echo "start    - Start all services"
+	@echo "stop     - Stop all services"
+	@echo "restart  - Restart all services"
+	@echo "logs     - Show logs from all services"
+	@echo "clean    - Stop and remove containers, networks"
+	@echo "reset    - Clean and setup from scratch"
+	@echo "seed     - Run database seeds only"
+	@echo "migrate  - Run database migrations only"
+
+# 初期セットアップ
+setup:
+	@echo "🚀 Setting up Sports Database..."
+	docker-compose build
+	docker-compose up -d
+	@echo "⏳ Waiting for database to be ready..."
+	@sleep 15
+	@echo "🔍 Checking database status..."
+	@if docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:version" 2>/dev/null; then \
+		echo "⚠️  Database already exists. Running migrations only..."; \
+		docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:migrate"; \
+	else \
+		echo "ℹ️  Database does not exist. Running initial setup..."; \
+		docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:create db:migrate db:seed"; \
+	fi
+	@echo "✅ Setup completed! Access:"
+	@echo "   Backend: http://localhost:3000"
+	@echo "   Frontend: http://localhost:5173"
+
+# サービス開始（データベース操作なし）
+start:
+	@echo "▶️  Starting services..."
+	docker-compose up -d
+
+# サービス停止
+stop:
+	@echo "⏹️  Stopping services..."
+	docker-compose down
+
+# サービス再起動
+restart:
+	@echo "🔄 Restarting services..."
+	docker-compose restart
+
+# ログ表示
+logs:
+	docker-compose logs -f
+
+# クリーンアップ
+clean:
+	@echo "🧹 Cleaning up..."
+	docker-compose down -v --remove-orphans
+
+# リセット（クリーンアップ + セットアップ）
+reset: clean setup
+
+# シードのみ実行
+seed:
+	@echo "🌱 Running database seeds..."
+	docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:seed"
+
+# マイグレーションのみ実行
+migrate:
+	@echo "📊 Running database migrations..."
+	docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:migrate"
+
+# データベースリセット（シード再実行）
+db-reset:
+	@echo "🔄 Resetting database..."
+	docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:drop db:create db:migrate db:seed" 
