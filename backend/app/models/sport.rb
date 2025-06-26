@@ -14,18 +14,18 @@ class Sport < ApplicationRecord
     case code
     when 'MLB', 'NPB'
       {
-        batting: %w[at_bats hits home_runs rbis runs stolen_bases doubles triples walks strikeouts],
-        pitching: %w[innings_pitched hits_allowed runs_allowed earned_runs walks_allowed strikeouts wins losses saves]
+        batting: %w(at_bats hits home_runs rbis runs stolen_bases doubles triples walks strikeouts),
+        pitching: %w(innings_pitched hits_allowed runs_allowed earned_runs walks_allowed strikeouts wins losses saves),
       }
     when 'NBA'
       {
-        offense: %w[points field_goals field_goal_attempts three_pointers three_point_attempts free_throws free_throw_attempts],
-        defense: %w[rebounds offensive_rebounds defensive_rebounds assists steals blocks turnovers fouls]
+        offense: %w(points field_goals field_goal_attempts three_pointers three_point_attempts free_throws free_throw_attempts),
+        defense: %w(rebounds offensive_rebounds defensive_rebounds assists steals blocks turnovers fouls),
       }
     when 'NFL'
       {
-        offense: %w[passing_yards passing_attempts passing_completions passing_touchdowns interceptions rushing_yards rushing_attempts rushing_touchdowns],
-        defense: %w[tackles sacks interceptions fumbles_forced fumbles_recovered]
+        offense: %w(passing_yards passing_attempts passing_completions passing_touchdowns interceptions rushing_yards rushing_attempts rushing_touchdowns),
+        defense: %w(tackles sacks interceptions fumbles_forced fumbles_recovered),
       }
     else
       {}
@@ -74,9 +74,9 @@ class Sport < ApplicationRecord
         completion_pct = stats['passing_completions'].to_f / stats['passing_attempts']
         td_pct = stats['passing_touchdowns'].to_f / stats['passing_attempts']
         int_pct = stats['interceptions'].to_f / stats['passing_attempts']
-        
+
         ((yards_per_attempt * 0.25) + (completion_pct * 100) + (td_pct * 20) - (int_pct * 25)).round(1)
       end
     end
   end
-end 
+end

@@ -57,9 +57,7 @@ class DailyRecord < ApplicationRecord
     player_team = PlayerTeam.where(player_id: player_id, team_id: team_id)
                            .where('start_date <= ? AND (end_date IS NULL OR end_date >= ?)', game_date, game_date)
 
-    unless player_team.exists?
-      errors.add(:base, '試合日時点で選手がそのチームに所属していません')
-    end
+    errors.add(:base, '試合日時点で選手がそのチームに所属していません') unless player_team.exists?
   end
 
   def stats_must_match_sport
@@ -68,8 +66,6 @@ class DailyRecord < ApplicationRecord
     valid_fields = sport.stat_fields.values.flatten
     invalid_fields = stats.keys - valid_fields
 
-    if invalid_fields.any?
-      errors.add(:stats, "競技 #{sport.name} では以下のフィールドは無効です: #{invalid_fields.join(', ')}")
-    end
+    errors.add(:stats, "競技 #{sport.name} では以下のフィールドは無効です: #{invalid_fields.join(', ')}") if invalid_fields.any?
   end
 end

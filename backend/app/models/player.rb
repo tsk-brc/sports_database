@@ -17,17 +17,17 @@ class Player < ApplicationRecord
   # スコープ
   scope :by_sport, ->(sport_id) { where(sport_id: sport_id) }
   scope :by_position, ->(position) { where(position: position) }
-  scope :active, -> { joins(:player_teams).where('player_teams.end_date IS NULL OR player_teams.end_date >= ?', Date.current).distinct }
+  scope :active, -> { joins(:player_teams).where('player_teams.end_date IS NULL OR player_teams.end_date >= ?', Time.zone.current).distinct }
   scope :ordered, -> { order(:name) }
 
   # メソッド
   def current_team
-    player_teams.joins(:team).where('player_teams.end_date IS NULL OR player_teams.end_date >= ?', Date.current).first&.team
+    player_teams.joins(:team).where('player_teams.end_date IS NULL OR player_teams.end_date >= ?', Time.zone.current).first&.team
   end
 
   def age
     return nil unless birth_date
-    today = Date.current
+    today = Time.zone.current
     age = today.year - birth_date.year
     age -= 1 if today < birth_date + age.years
     age
@@ -59,7 +59,7 @@ class Player < ApplicationRecord
     else
       stats = career_stats.values.reduce({}) { |acc, stat| acc.merge(stat) { |k, v1, v2| v1.to_i + v2.to_i } }
     end
-    
+
     sport.calculate_stats(stats, stat_type)
   end
 end
