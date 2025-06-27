@@ -67,20 +67,23 @@ docker-compose up -d
 
 ## 🛠️ 開発コマンド
 
-### Docker Composeコマンド
+### Makefileコマンド
 
 ```bash
 # サービス管理
-docker-compose up -d          # バックグラウンドで起動
-docker-compose down           # 停止
-docker-compose restart        # 再起動
-docker-compose logs -f        # ログ表示
+make start         # サービス起動（バックグラウンド）
+make stop          # サービス停止
+make restart       # サービス再起動
+make logs          # ログ表示
 
 # データベース操作
-docker-compose exec backend bash -c "cd backend && bundle exec rails db:create"
-docker-compose exec backend bash -c "cd backend && bundle exec rails db:migrate"
-docker-compose exec backend bash -c "cd backend && bundle exec rails db:seed"
-docker-compose exec backend bash -c "cd backend && bundle exec rails console"
+make migrate       # マイグレーション実行
+make seed          # シード実行
+make reset         # DBリセット＆シード
+
+# RuboCop（コード品質チェック）
+make rubocop       # RuboCopチェック実行
+make rubocop-fix   # RuboCop自動修正
 ```
 
 ## 🔍 コード品質管理
@@ -89,20 +92,18 @@ docker-compose exec backend bash -c "cd backend && bundle exec rails console"
 
 このプロジェクトではRuboCopを使用してコードスタイルを統一しています。
 
-#### ローカルでの実行
+#### Makefileでの実行
 
 ```bash
-# RuboCopチェック実行
+make rubocop      # RuboCopチェック実行
+make rubocop-fix  # 自動修正
+```
+
+#### 旧コマンド（参考）
+
+```bash
+# RuboCopチェック実行（直接）
 docker-compose exec backend bash -c "cd backend && bundle exec rubocop"
-
-# 自動修正可能な問題を修正
-docker-compose exec backend bash -c "cd backend && bundle exec rubocop --auto-correct"
-
-# 特定のファイルのみチェック
-docker-compose exec backend bash -c "cd backend && bundle exec rubocop app/models/player.rb"
-
-# 詳細なレポート生成
-docker-compose exec backend bash -c "cd backend && bundle exec rubocop --format html --out rubocop.html"
 ```
 
 #### GitHub Actions
