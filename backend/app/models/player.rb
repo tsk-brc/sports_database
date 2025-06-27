@@ -8,7 +8,7 @@ class Player < ApplicationRecord
 
   # バリデーション
   validates :name, presence: true
-  validates :name, uniqueness: { scope: :sport_id }
+  validates :name, uniqueness: { scope: [:sport_id, :player_identifier] }
   validates :birth_date, presence: true
   validates :position, presence: true
   validates :height, numericality: { greater_than: 0 }, allow_nil: true
@@ -17,6 +17,7 @@ class Player < ApplicationRecord
   # スコープ
   scope :by_sport, ->(sport_id) { where(sport_id: sport_id) }
   scope :by_position, ->(position) { where(position: position) }
+  scope :by_identifier, ->(identifier) { where(player_identifier: identifier) }
   scope :active, -> { joins(:player_teams).where('player_teams.end_date IS NULL OR player_teams.end_date >= ?', Time.current).distinct }
   scope :ordered, -> { order(:name) }
 
@@ -61,6 +62,29 @@ class Player < ApplicationRecord
     end
 
     sport.calculate_stats(stats, stat_type)
+  end
+
+  # 同じ選手の他のスポーツでの記録を取得
+  def related_players
+    return [] unless player_identifier
+    Player.where(player_identifier: player_identifier).where.not(id: id)
+  end
+
+  # 全スポーツでの通算成績を取得
+  def cross_sport_career_stats
+    return {} unless player_identifier
+    related_players = Player.where(player_identifier: player_identifier)
+    stats = {}
+    
+    related_players.each do |player|
+      player.yearly_records.each do |record|
+        year = record.year
+        stats[year] ||= {}
+        stats[year][player.sport.name] = record.stats
+      end
+    end
+    
+    stats
   end
 
   before_save :strip_name_whitespace

@@ -21,7 +21,10 @@ sports_data = [
 ]
 
 sports_data.each do |sport_data|
-  Sport.create!(sport_data)
+  Sport.find_or_create_by!(code: sport_data[:code]) do |sport|
+    sport.name = sport_data[:name]
+    sport.description = sport_data[:description]
+  end
 end
 
 mlb = Sport.find_by(code: 'MLB')
@@ -79,7 +82,12 @@ mlb_teams = [
 ]
 
 mlb_teams.each do |team_data|
-  Team.create!(team_data.merge(sport: mlb))
+  Team.find_or_create_by!(name: team_data[:name], sport: mlb) do |team|
+    team.league = team_data[:league]
+    team.conference = team_data[:conference]
+    team.division = team_data[:division]
+    team.founded_year = team_data[:founded_year] if team_data[:founded_year]
+  end
 end
 
 # サンプルチームデータ（NPB）
@@ -104,7 +112,12 @@ npb_teams = [
 ]
 
 npb_teams.each do |team_data|
-  Team.create!(team_data.merge(sport: npb))
+  Team.find_or_create_by!(name: team_data[:name], sport: npb) do |team|
+    team.league = team_data[:league]
+    team.conference = team_data[:conference]
+    team.division = team_data[:division]
+    team.founded_year = team_data[:founded_year] if team_data[:founded_year]
+  end
 end
 
 # サンプルチームデータ（NBA）
@@ -155,7 +168,12 @@ nba_teams = [
 ]
 
 nba_teams.each do |team_data|
-  Team.create!(team_data.merge(sport: nba))
+  Team.find_or_create_by!(name: team_data[:name], sport: nba) do |team|
+    team.league = team_data[:league]
+    team.conference = team_data[:conference]
+    team.division = team_data[:division]
+    team.founded_year = team_data[:founded_year] if team_data[:founded_year]
+  end
 end
 
 # サンプルチームデータ（NFL）
@@ -212,7 +230,12 @@ nfl_teams = [
 ]
 
 nfl_teams.each do |team_data|
-  Team.create!(team_data.merge(sport: nfl))
+  Team.find_or_create_by!(name: team_data[:name], sport: nfl) do |team|
+    team.league = team_data[:league]
+    team.conference = team_data[:conference]
+    team.division = team_data[:division]
+    team.founded_year = team_data[:founded_year] if team_data[:founded_year]
+  end
 end
 
 puts "Created teams for all sports"
@@ -227,7 +250,11 @@ mlb_players = [
 ]
 
 mlb_players.each do |player_data|
-  Player.create!(player_data.merge(sport: mlb))
+  Player.find_or_create_by!(name: player_data[:name], birth_date: player_data[:birth_date], sport: mlb, player_identifier: player_data[:player_identifier]) do |player|
+    player.position = player_data[:position]
+    player.height = player_data[:height]
+    player.weight = player_data[:weight]
+  end
 end
 
 # サンプル選手データ（NPB）
@@ -240,7 +267,11 @@ npb_players = [
 ]
 
 npb_players.each do |player_data|
-  Player.create!(player_data.merge(sport: npb))
+  Player.find_or_create_by!(name: player_data[:name], birth_date: player_data[:birth_date], sport: npb, player_identifier: player_data[:player_identifier]) do |player|
+    player.position = player_data[:position]
+    player.height = player_data[:height]
+    player.weight = player_data[:weight]
+  end
 end
 
 # サンプル選手データ（NBA）
@@ -253,7 +284,11 @@ nba_players = [
 ]
 
 nba_players.each do |player_data|
-  Player.create!(player_data.merge(sport: nba))
+  Player.find_or_create_by!(name: player_data[:name], birth_date: player_data[:birth_date], sport: nba) do |player|
+    player.position = player_data[:position]
+    player.height = player_data[:height]
+    player.weight = player_data[:weight]
+  end
 end
 
 # サンプル選手データ（NFL）
@@ -266,7 +301,11 @@ nfl_players = [
 ]
 
 nfl_players.each do |player_data|
-  Player.create!(player_data.merge(sport: nfl))
+  Player.find_or_create_by!(name: player_data[:name], birth_date: player_data[:birth_date], sport: nfl) do |player|
+    player.position = player_data[:position]
+    player.height = player_data[:height]
+    player.weight = player_data[:weight]
+  end
 end
 
 puts "Created players for all sports"
@@ -278,48 +317,45 @@ puts "Creating sample PlayerTeam associations..."
 mlb_player = Player.find_by(name: 'Mike Trout')
 mlb_team = Team.find_by(name: 'Los Angeles Angels')
 if mlb_player && mlb_team
-  PlayerTeam.create!(
-    player: mlb_player,
-    team: mlb_team,
-    start_date: '2011-07-08',
-    end_date: nil
-  )
+  PlayerTeam.find_or_create_by!(player: mlb_player, team: mlb_team, start_date: '2011-07-08') do |pt|
+    pt.end_date = nil
+  end
 end
 
 # NPB選手のチーム所属
-npb_player = Player.find_by(name: 'Yoshinobu Yamamoto')
+npb_player = Player.find_by(name: 'Yoshinobu Yamamoto', sport: npb)
 npb_team = Team.find_by(name: 'Orix Buffaloes')
 if npb_player && npb_team
-  PlayerTeam.create!(
-    player: npb_player,
-    team: npb_team,
-    start_date: '2017-04-01',
-    end_date: '2023-12-31'
-  )
+  PlayerTeam.find_or_create_by!(player: npb_player, team: npb_team, start_date: '2017-04-01') do |pt|
+    pt.end_date = '2023-12-31'
+  end
+end
+
+# MLB選手のチーム所属（山本由伸）
+mlb_yamamoto = Player.find_by(name: 'Yoshinobu Yamamoto', sport: mlb)
+mlb_team_dodgers = Team.find_by(name: 'Los Angeles Dodgers')
+if mlb_yamamoto && mlb_team_dodgers
+  PlayerTeam.find_or_create_by!(player: mlb_yamamoto, team: mlb_team_dodgers, start_date: '2024-01-01') do |pt|
+    pt.end_date = nil
+  end
 end
 
 # NBA選手のチーム所属
 nba_player = Player.find_by(name: 'LeBron James')
 nba_team = Team.find_by(name: 'Los Angeles Lakers')
 if nba_player && nba_team
-  PlayerTeam.create!(
-    player: nba_player,
-    team: nba_team,
-    start_date: '2018-07-01',
-    end_date: nil
-  )
+  PlayerTeam.find_or_create_by!(player: nba_player, team: nba_team, start_date: '2018-07-01') do |pt|
+    pt.end_date = nil
+  end
 end
 
 # NFL選手のチーム所属
 nfl_player = Player.find_by(name: 'Tom Brady')
 nfl_team = Team.find_by(name: 'Tampa Bay Buccaneers')
 if nfl_player && nfl_team
-  PlayerTeam.create!(
-    player: nfl_player,
-    team: nfl_team,
-    start_date: '2020-03-20',
-    end_date: '2022-12-31'
-  )
+  PlayerTeam.find_or_create_by!(player: nfl_player, team: nfl_team, start_date: '2020-03-20') do |pt|
+    pt.end_date = '2022-12-31'
+  end
 end
 
 puts "Created PlayerTeam associations"
@@ -329,12 +365,8 @@ puts "Creating sample DailyRecord data..."
 
 # MLB選手の日次記録
 if mlb_player && mlb_team
-  DailyRecord.create!(
-    player: mlb_player,
-    team: mlb_team,
-    sport: mlb,
-    game_date: '2023-06-15',
-    stats: {
+  DailyRecord.find_or_create_by!(player: mlb_player, team: mlb_team, sport: mlb, game_date: '2023-06-15') do |dr|
+    dr.stats = {
       'at_bats' => 4,
       'hits' => 2,
       'runs' => 1,
@@ -343,19 +375,15 @@ if mlb_player && mlb_team
       'stolen_bases' => 0,
       'walks' => 1,
       'strikeouts' => 0
-    },
-    notes: 'Great performance with a home run'
-  )
+    }
+    dr.notes = 'Great performance with a home run'
+  end
 end
 
 # NPB選手の日次記録
 if npb_player && npb_team
-  DailyRecord.create!(
-    player: npb_player,
-    team: npb_team,
-    sport: npb,
-    game_date: '2023-08-20',
-    stats: {
+  DailyRecord.find_or_create_by!(player: npb_player, team: npb_team, sport: npb, game_date: '2023-08-20') do |dr|
+    dr.stats = {
       'innings_pitched' => 9,
       'hits_allowed' => 3,
       'runs_allowed' => 0,
@@ -364,9 +392,26 @@ if npb_player && npb_team
       'strikeouts' => 14,
       'wins' => 1,
       'losses' => 0
-    },
-    notes: 'Complete game shutout with 14 strikeouts'
-  )
+    }
+    dr.notes = 'Complete game shutout with 14 strikeouts'
+  end
+end
+
+# MLB選手の日次記録（山本由伸）
+if mlb_yamamoto && mlb_team_dodgers
+  DailyRecord.find_or_create_by!(player: mlb_yamamoto, team: mlb_team_dodgers, sport: mlb, game_date: '2024-04-15') do |dr|
+    dr.stats = {
+      'innings_pitched' => 6,
+      'hits_allowed' => 5,
+      'runs_allowed' => 2,
+      'earned_runs' => 2,
+      'walks' => 2,
+      'strikeouts' => 8,
+      'wins' => 1,
+      'losses' => 0
+    }
+    dr.notes = 'MLB debut game - solid performance'
+  end
 end
 
 puts "Created DailyRecord data"
@@ -376,13 +421,9 @@ puts "Creating sample YearlyRecord data..."
 
 # MLB選手の年次記録
 if mlb_player && mlb_team
-  YearlyRecord.create!(
-    player: mlb_player,
-    team: mlb_team,
-    sport: mlb,
-    year: 2023,
-    games_played: 82,
-    stats: {
+  YearlyRecord.find_or_create_by!(player: mlb_player, team: mlb_team, sport: mlb, year: 2023) do |yr|
+    yr.games_played = 82
+    yr.stats = {
       'at_bats' => 308,
       'hits' => 85,
       'runs' => 54,
@@ -391,20 +432,16 @@ if mlb_player && mlb_team
       'stolen_bases' => 2,
       'walks' => 55,
       'strikeouts' => 85
-    },
-    notes: 'Solid season despite injury'
-  )
+    }
+    yr.notes = 'Solid season despite injury'
+  end
 end
 
 # NPB選手の年次記録
 if npb_player && npb_team
-  YearlyRecord.create!(
-    player: npb_player,
-    team: npb_team,
-    sport: npb,
-    year: 2023,
-    games_played: 23,
-    stats: {
+  YearlyRecord.find_or_create_by!(player: npb_player, team: npb_team, sport: npb, year: 2023) do |yr|
+    yr.games_played = 23
+    yr.stats = {
       'innings_pitched' => 164,
       'hits_allowed' => 128,
       'runs_allowed' => 28,
@@ -415,9 +452,29 @@ if npb_player && npb_team
       'losses' => 6,
       'era' => 1.21,
       'whip' => 0.88
-    },
-    notes: 'Outstanding season with low ERA'
-  )
+    }
+    yr.notes = 'Outstanding season with low ERA'
+  end
+end
+
+# MLB選手の年次記録（山本由伸）
+if mlb_yamamoto && mlb_team_dodgers
+  YearlyRecord.find_or_create_by!(player: mlb_yamamoto, team: mlb_team_dodgers, sport: mlb, year: 2024) do |yr|
+    yr.games_played = 15
+    yr.stats = {
+      'innings_pitched' => 85,
+      'hits_allowed' => 75,
+      'runs_allowed' => 35,
+      'earned_runs' => 32,
+      'walks' => 25,
+      'strikeouts' => 95,
+      'wins' => 8,
+      'losses' => 4,
+      'era' => 3.39,
+      'whip' => 1.18
+    }
+    yr.notes = 'First MLB season - adapting to new league'
+  end
 end
 
 puts "Created YearlyRecord data"
