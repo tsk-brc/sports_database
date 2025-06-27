@@ -65,6 +65,36 @@ docker-compose up -d
 - 日次・年間記録の管理
 - 競技ごとの統計計算
 
+## 🔄 CI/CD
+
+### GitHub Actions
+
+このプロジェクトでは、プルリクエスト時に自動的にコード品質チェックとテストが実行されます。
+
+#### 実行されるチェック
+
+1. **RuboCop**: コードスタイルと品質チェック
+2. **RSpec**: 自動テスト実行
+
+#### ブランチ保護ルール
+
+`develop`と`master`ブランチには以下の保護ルールが設定されています：
+
+- ✅ RuboCopが成功するまでマージ不可
+- ✅ RSpecテストが成功するまでマージ不可
+- ✅ ブランチが最新状態である必要
+- ✅ プルリクエストレビューが必要
+
+#### ワークフロー構成
+
+- **ファイル**: `.github/workflows/ci.yml`
+- **実行タイミング**: プルリクエスト作成・更新時
+- **ジョブ順序**: RuboCop → RSpec（RuboCop成功後にRSpec実行）
+
+#### 設定方法
+
+詳細な設定手順は [docs/BRANCH_PROTECTION.md](docs/BRANCH_PROTECTION.md) を参照してください。
+
 ## 🛠️ 開発コマンド
 
 ### Makefileコマンド
@@ -198,9 +228,6 @@ docker-compose exec backend bash -c "cd backend && bundle exec rails console"
 
 # テスト実行
 docker-compose exec backend bash -c "cd backend && bundle exec rspec"
-
-# コード品質チェック
-docker-compose exec backend bash -c "cd backend && bundle exec rubocop"
 ```
 
 ### フロントエンド（React）
