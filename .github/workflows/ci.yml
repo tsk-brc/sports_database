@@ -79,6 +79,11 @@ jobs:
         cd frontend
         npm ci
 
+    - name: Check frontend formatting
+      run: |
+        cd frontend
+        npx prettier --check "src/**/*.{js,jsx,ts,tsx,css,md}"
+
     - name: Run frontend tests
       run: |
         cd frontend
