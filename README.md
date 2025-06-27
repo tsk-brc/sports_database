@@ -84,12 +84,30 @@ docker-compose up -d
 - ✅ RSpecテストが成功するまでマージ不可
 - ✅ ブランチが最新状態である必要
 - ✅ プルリクエストレビューが必要
+- 🚫 **直接プッシュ禁止**（develop/masterブランチへの直接pushは不可）
 
 #### ワークフロー構成
 
 - **ファイル**: `.github/workflows/ci.yml`
 - **実行タイミング**: プルリクエスト作成・更新時
 - **ジョブ順序**: RuboCop → RSpec（RuboCop成功後にRSpec実行）
+
+#### 推奨開発フロー
+
+1. 機能ブランチを作成
+   ```bash
+   git checkout -b feature/new-feature
+   ```
+
+2. 変更をコミット・プッシュ
+   ```bash
+   git add .
+   git commit -m "Add new feature"
+   git push origin feature/new-feature
+   ```
+
+3. プルリクエストを作成
+4. CIチェックが成功し、レビューが承認されたらマージ
 
 #### 設定方法
 
