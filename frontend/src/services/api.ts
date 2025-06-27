@@ -35,4 +35,4 @@ export const baseballApi = {
     const response = await api.get(`/api/players/related/${playerIdentifier}`);
     return response.data;
   },
-}; 
+};

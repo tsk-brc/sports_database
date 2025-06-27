@@ -138,9 +138,10 @@ make test          # RSpecテスト実行
 make test-prepare  # テストDB準備
 
 # フロントエンド品質管理・テスト
-make frontend-format # Prettierによるコード整形
-make frontend-lint   # ESLintによるリント
-make frontend-test   # Jestによるテスト
+make frontend-install # 依存インストール（初回や依存追加時に必須）
+make frontend-format  # Prettierによるコード整形
+make frontend-lint    # ESLintによるリント
+make frontend-test    # Jestによるテスト
 ```
 
 ## 🔍 コード品質管理

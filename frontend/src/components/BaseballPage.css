@@ -111,7 +111,9 @@
   padding: 20px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   border: 1px solid #e1e5e9;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .player-card:hover {
@@ -418,4 +420,4 @@
   .player-name {
     font-size: 1.2rem;
   }
-} 
+}

@@ -51,13 +51,13 @@ const mockData = {
       id: 1,
       player_id: 1,
       year: 2023,
-      stats: { home_runs: 10, era: 2.50, at_bats: 100, innings_pitched: 50 },
+      stats: { home_runs: 10, era: 2.5, at_bats: 100, innings_pitched: 50 },
     },
     {
       id: 2,
       player_id: 1,
       year: 2022,
-      stats: { home_runs: 5, era: 3.00, at_bats: 50, innings_pitched: 0 },
+      stats: { home_runs: 5, era: 3.0, at_bats: 50, innings_pitched: 0 },
     },
     // Hitter Only: no innings_pitched
     {
@@ -71,14 +71,14 @@ const mockData = {
       id: 4,
       player_id: 3,
       year: 2023,
-      stats: { era: 1.80, innings_pitched: 120 },
+      stats: { era: 1.8, innings_pitched: 120 },
     },
     // Pitcher Only: at_bats = 1 (should show in home_runs sort)
     {
       id: 5,
       player_id: 3,
       year: 2022,
-      stats: { home_runs: 1, at_bats: 1, era: 2.00, innings_pitched: 0 },
+      stats: { home_runs: 1, at_bats: 1, era: 2.0, innings_pitched: 0 },
     },
   ],
   daily_records: [],
@@ -103,8 +103,8 @@ describe('BaseballPage', () => {
     render(<BaseballPage periodTypeProp="annual" />);
     await screen.findByText('MLB & NPB 選手データベース'); // ローディング完了待ち
     const h4s = screen.getAllByRole('heading', { level: 4 });
-    expect(h4s.some(h => h.textContent?.includes('2023年 成績'))).toBe(true);
-    expect(h4s.some(h => h.textContent?.includes('2022年 成績'))).toBe(true);
+    expect(h4s.some((h) => h.textContent?.includes('2023年 成績'))).toBe(true);
+    expect(h4s.some((h) => h.textContent?.includes('2022年 成績'))).toBe(true);
   });
 
   it('shows only all-period summary in all mode', async () => {
@@ -112,7 +112,7 @@ describe('BaseballPage', () => {
     await screen.findByText('MLB & NPB 選手データベース'); // ローディング完了待ち
     await waitFor(() => {
       const h4sAll = screen.getAllByRole('heading', { level: 4 });
-      expect(h4sAll.some(h => h.textContent?.includes('全期間合算成績'))).toBe(true);
+      expect(h4sAll.some((h) => h.textContent?.includes('全期間合算成績'))).toBe(true);
     });
   });
 
@@ -125,10 +125,13 @@ describe('BaseballPage', () => {
     // 2022年 成績のh4が出ている選手名を取得
     await waitFor(() => {
       const playerCards = screen.getAllByRole('article');
-      const has2022Pitcher = playerCards.some(card => {
+      const has2022Pitcher = playerCards.some((card) => {
         const name = card.querySelector('.player-name')?.textContent;
         const h4s = card.querySelectorAll('h4');
-        return name === 'Pitcher Only' && Array.from(h4s).some(h => h.textContent?.includes('2022年 成績'));
+        return (
+          name === 'Pitcher Only' &&
+          Array.from(h4s).some((h) => h.textContent?.includes('2022年 成績'))
+        );
       });
       expect(has2022Pitcher).toBe(false); // Pitcher Onlyの2022年 成績は出ない
     });
@@ -146,8 +149,8 @@ describe('BaseballPage', () => {
     expect(pitcherCards.length).toBeGreaterThan(0);
     // h4見出しから2022年/2023年 成績を判定
     const h4s = screen.getAllByRole('heading', { level: 4 });
-    expect(h4s.some(h => h.textContent?.includes('2022年 成績'))).toBe(true);
-    expect(h4s.some(h => h.textContent?.includes('2023年 成績'))).toBe(true);
+    expect(h4s.some((h) => h.textContent?.includes('2022年 成績'))).toBe(true);
+    expect(h4s.some((h) => h.textContent?.includes('2023年 成績'))).toBe(true);
   });
 
   it('filters by player name search', async () => {
@@ -169,7 +172,7 @@ describe('BaseballPage', () => {
     userEvent.click(await screen.findByText('年度ごと'));
     await waitFor(() => {
       // 成績カードの中でHitter Onlyが最初に来ているか
-      const playerNames = screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent);
+      const playerNames = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
       expect(playerNames[0]).toContain('Hitter Only');
     });
   });
@@ -182,7 +185,7 @@ describe('BaseballPage', () => {
     userEvent.click(comboboxes[3]);
     userEvent.click(await screen.findByText('年度ごと'));
     await waitFor(() => {
-      const playerNames = screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent);
+      const playerNames = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
       // 最初の選手名がTest Playerであることを検証
       expect(playerNames[0]).toContain('Test Player');
     });
@@ -193,16 +196,18 @@ describe('BaseballPage', () => {
     await screen.findByText('MLB & NPB 選手データベース');
     await waitFor(() => {
       const h4sAll = screen.getAllByRole('heading', { level: 4 });
-      expect(h4sAll.some(h => h.textContent?.includes('全期間合算成績'))).toBe(true);
+      expect(h4sAll.some((h) => h.textContent?.includes('全期間合算成績'))).toBe(true);
     });
     // Test Playerのカード内のボタンを押す
-    const playerCard = screen.getAllByRole('article').find(card => card.querySelector('.player-name')?.textContent === 'Test Player');
+    const playerCard = screen
+      .getAllByRole('article')
+      .find((card) => card.querySelector('.player-name')?.textContent === 'Test Player');
     const btn = within(playerCard!).getByText('年度別成績を表示');
     userEvent.click(btn);
     await waitFor(() => {
       const h5s = screen.getAllByRole('heading', { level: 5 });
-      expect(h5s.some(h => h.textContent?.includes('2023'))).toBe(true);
-      expect(h5s.some(h => h.textContent?.includes('2022'))).toBe(true);
+      expect(h5s.some((h) => h.textContent?.includes('2023'))).toBe(true);
+      expect(h5s.some((h) => h.textContent?.includes('2022'))).toBe(true);
     });
   });
-}); 
+});
