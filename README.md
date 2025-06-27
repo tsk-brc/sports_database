@@ -23,34 +23,18 @@ MLB、NPB、NBA、NFLの選手・チーム・記録を管理するスポーツ�
 git clone <repository-url>
 cd sports_database
 
-# 方法1: 自動セットアップ（推奨）
-./setup.sh
-
-# 方法2: Makefileを使用
-make setup
-
-# 方法3: 手動セットアップ
+# サービス開始
 docker-compose up -d
+
+# データベースセットアップ
 docker-compose exec backend bash -c "cd backend && bundle exec rails db:create db:migrate db:seed"
 ```
 
 ### 通常起動（2回目以降）
 
 ```bash
-# サービス開始（データベース操作なし）
-make start
-# または
+# サービス開始
 docker-compose up -d
-```
-
-### データベースリセット
-
-```bash
-# データベースを完全にリセットしてシードを再実行
-make db-reset
-
-# または完全リセット（コンテナも削除）
-make reset
 ```
 
 ## 📊 データベース構造
@@ -86,34 +70,57 @@ make reset
 ### Makefileコマンド
 
 ```bash
-make help      # 利用可能なコマンドを表示
-make setup     # 初期セットアップ（初回のみ）
-make start     # サービス開始（通常起動）
-make stop      # サービス停止
-make restart   # サービス再起動
-make logs      # ログ表示
-make clean     # クリーンアップ
-make reset     # リセット（クリーンアップ + セットアップ）
-make seed      # シードデータのみ実行
-make migrate   # マイグレーションのみ実行
-make db-reset  # データベースリセット（シード再実行）
-```
-
-### Docker Composeコマンド
-
-```bash
 # サービス管理
-docker-compose up -d          # バックグラウンドで起動
-docker-compose down           # 停止
-docker-compose restart        # 再起動
-docker-compose logs -f        # ログ表示
+make start         # サービス起動（バックグラウンド）
+make stop          # サービス停止
+make restart       # サービス再起動
+make logs          # ログ表示
 
 # データベース操作
-docker-compose exec backend bash -c "cd backend && bundle exec rails db:create"
-docker-compose exec backend bash -c "cd backend && bundle exec rails db:migrate"
-docker-compose exec backend bash -c "cd backend && bundle exec rails db:seed"
-docker-compose exec backend bash -c "cd backend && bundle exec rails console"
+make migrate       # マイグレーション実行
+make seed          # シード実行
+make reset         # DBリセット＆シード
+
+# RuboCop（コード品質チェック）
+make rubocop       # RuboCopチェック実行
+make rubocop-fix   # RuboCop自動修正
 ```
+
+## 🔍 コード品質管理
+
+### RuboCop
+
+このプロジェクトではRuboCopを使用してコードスタイルを統一しています。
+
+#### Makefileでの実行
+
+```bash
+make rubocop      # RuboCopチェック実行
+make rubocop-fix  # 自動修正
+```
+
+#### 旧コマンド（参考）
+
+```bash
+# RuboCopチェック実行（直接）
+docker-compose exec backend bash -c "cd backend && bundle exec rubocop"
+```
+
+#### GitHub Actions
+
+プルリクエストを作成すると、自動的にRuboCopチェックが実行されます：
+
+1. プルリクエストを作成
+2. GitHub Actionsが自動的にRuboCopを実行
+3. 違反がある場合はコメントで指摘
+4. 全てのチェックが通るまでマージ不可
+
+#### RuboCop設定
+
+- 設定ファイル: `backend/.rubocop.yml`
+- 対象言語: Ruby 3.2
+- スタイル: Rails準拠
+- 除外ファイル: `db/`, `config/`, `vendor/`, `node_modules/`, `tmp/`, `log/`, `storage/`
 
 ## 🌐 アクセスポイント
 
@@ -169,6 +176,7 @@ docker-compose exec frontend npm test
 - MySQL 8.0
 - Puma
 - Bundler
+- RuboCop（コード品質管理）
 
 ### Frontend
 - Node.js 20
@@ -181,14 +189,23 @@ docker-compose exec frontend npm test
 - Docker
 - Docker Compose
 - Git
+- GitHub Actions（CI/CD）
 
 ## 🤝 貢献
 
 1. このリポジトリをフォーク
 2. 機能ブランチを作成 (`git checkout -b feature/amazing-feature`)
 3. 変更をコミット (`git commit -m 'Add some amazing feature'`)
-4. ブランチにプッシュ (`git push origin feature/amazing-feature`)
-5. プルリクエストを作成
+4. RuboCopチェックを実行 (`bundle exec rubocop`)
+5. ブランチにプッシュ (`git push origin feature/amazing-feature`)
+6. プルリクエストを作成
+
+### プルリクエストのガイドライン
+
+- プルリクエストテンプレートを使用
+- RuboCopチェックが通ることを確認
+- テストが全て通ることを確認
+- 適切なコミットメッセージを使用
 
 ## 📄 ライセンス
 

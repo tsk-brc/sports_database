@@ -1,4 +1,4 @@
-.PHONY: help setup start stop restart logs clean reset seed migrate
+.PHONY: help setup start stop restart logs clean reset seed migrate rubocop rubocop-fix
 
 # デフォルトターゲット
 help:
@@ -13,6 +13,8 @@ help:
 	@echo "reset    - Clean and setup from scratch"
 	@echo "seed     - Run database seeds only"
 	@echo "migrate  - Run database migrations only"
+	@echo "rubocop  - Run RuboCop code analysis"
+	@echo "rubocop-fix - Run RuboCop with autocorrect"
 
 # 初期セットアップ
 setup:
@@ -73,4 +75,12 @@ migrate:
 # データベースリセット（シード再実行）
 db-reset:
 	@echo "🔄 Resetting database..."
-	docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:drop db:create db:migrate db:seed" 
+	docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:drop db:create db:migrate db:seed"
+
+# RuboCop code analysis
+rubocop:
+	docker-compose exec backend bash -c "cd backend && bundle exec rubocop"
+
+# RuboCop with autocorrect
+rubocop-fix:
+	docker-compose exec backend bash -c "cd backend && bundle exec rubocop --autocorrect-all" 

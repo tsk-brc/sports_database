@@ -72,9 +72,6 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
-    annotate (2.6.5)
-      activerecord (>= 2.3.0)
-      rake (>= 0.8.7)
     ast (2.4.3)
     base64 (0.3.0)
     bcrypt_pbkdf (1.1.1)
@@ -311,6 +308,9 @@ GEM
       rubocop (>= 1.72)
       rubocop-performance (>= 1.24)
       rubocop-rails (>= 2.30)
+    rubocop-rspec (3.6.0)
+      lint_roller (~> 1.1)
+      rubocop (~> 1.72, >= 1.72.1)
     ruby-graphviz (1.2.5)
       rexml
     ruby-progressbar (1.13.0)
@@ -372,7 +372,6 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
-  annotate
   better_errors
   binding_of_caller
   bootsnap
@@ -391,8 +390,11 @@ DEPENDENCIES
   rails (~> 8.0.2)
   rails-erd
   rspec-rails
+  rubocop
+  rubocop-performance
   rubocop-rails
   rubocop-rails-omakase
+  rubocop-rspec
   solid_cable
   solid_cache
   solid_queue

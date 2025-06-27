@@ -11,13 +11,13 @@ class Team < ApplicationRecord
   validates :name, uniqueness: { scope: :sport_id }
   validates :conference, presence: true
   validates :division, presence: true
-  validates :founded_year, numericality: { greater_than: 1800, less_than_or_equal_to: Date.current.year }, allow_nil: true
+  validates :founded_year, numericality: { greater_than: 1800, less_than_or_equal_to: Time.zone.current.year }, allow_nil: true
 
   # スコープ
   scope :by_sport, ->(sport_id) { where(sport_id: sport_id) }
   scope :by_conference, ->(conference) { where(conference: conference) }
   scope :by_division, ->(division) { where(division: division) }
-  scope :active, -> { joins(:player_teams).where('player_teams.end_date IS NULL OR player_teams.end_date >= ?', Date.current).distinct }
+  scope :active, -> { joins(:player_teams).where('player_teams.end_date IS NULL OR player_teams.end_date >= ?', Time.zone.current).distinct }
   scope :ordered, -> { order(:conference, :division, :name) }
 
   # メソッド
@@ -26,7 +26,7 @@ class Team < ApplicationRecord
   end
 
   def current_players
-    players.joins(:player_teams).where('player_teams.end_date IS NULL OR player_teams.end_date >= ?', Date.current).distinct
+    players.joins(:player_teams).where('player_teams.end_date IS NULL OR player_teams.end_date >= ?', Time.zone.current).distinct
   end
 
   def players_in_year(year)
@@ -47,6 +47,6 @@ class Team < ApplicationRecord
 
   def team_age
     return nil unless founded_year
-    Date.current.year - founded_year
+    Time.zone.current.year - founded_year
   end
 end

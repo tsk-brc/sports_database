@@ -3,7 +3,7 @@ class YearlyRecord < ApplicationRecord
   belongs_to :team
   belongs_to :sport
 
-  validates :year, presence: true, numericality: { greater_than: 1800, less_than_or_equal_to: Date.current.year }
+  validates :year, presence: true, numericality: { greater_than: 1800, less_than_or_equal_to: Time.zone.current.year }
   validates :games_played, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :stats, presence: true
   validate :player_must_be_on_team_in_year
@@ -67,9 +67,7 @@ class YearlyRecord < ApplicationRecord
     player_team = PlayerTeam.where(player_id: player_id, team_id: team_id)
                            .where('YEAR(start_date) <= ? AND (end_date IS NULL OR YEAR(end_date) >= ?)', year, year)
 
-    unless player_team.exists?
-      errors.add(:base, '指定年の時点で選手がそのチームに所属していません')
-    end
+    errors.add(:base, '指定年の時点で選手がそのチームに所属していません') unless player_team.exists?
   end
 
   def unique_player_team_sport_year
@@ -78,9 +76,7 @@ class YearlyRecord < ApplicationRecord
     existing_record = YearlyRecord.where(player_id: player_id, team_id: team_id, sport_id: sport_id, year: year)
                                  .where.not(id: id)
 
-    if existing_record.exists?
-      errors.add(:base, '同じ選手・チーム・競技・年の組み合わせの記録が既に存在します')
-    end
+    errors.add(:base, '同じ選手・チーム・競技・年の組み合わせの記録が既に存在します') if existing_record.exists?
   end
 
   def stats_must_match_sport
@@ -89,8 +85,6 @@ class YearlyRecord < ApplicationRecord
     valid_fields = sport.stat_fields.values.flatten
     invalid_fields = stats.keys - valid_fields
 
-    if invalid_fields.any?
-      errors.add(:stats, "競技 #{sport.name} では以下のフィールドは無効です: #{invalid_fields.join(', ')}")
-    end
+    errors.add(:stats, "競技 #{sport.name} では以下のフィールドは無効です: #{invalid_fields.join(', ')}") if invalid_fields.any?
   end
 end
