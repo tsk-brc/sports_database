@@ -11,4 +11,14 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   root "home#index"
+
+  # API routes
+  namespace :api do
+    get 'baseball', to: 'baseball#index'
+    resources :players, only: [:show] do
+      collection do
+        get 'related/:identifier', to: 'players#related'
+      end
+    end
+  end
 end
