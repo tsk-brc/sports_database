@@ -30,15 +30,15 @@ RSpec.describe DailyRecord, type: :model do
 
     describe '.recent' do
       it 'returns records from the last 7 days' do
-        expect(DailyRecord.recent).to include(recent_record)
-        expect(DailyRecord.recent).not_to include(old_record)
+        expect(described_class.recent).to include(recent_record)
+        expect(described_class.recent).not_to include(old_record)
       end
     end
 
     describe '.by_date' do
       it 'returns records for the specified date' do
-        expect(DailyRecord.by_date(1.day.ago.to_date)).to include(recent_record)
-        expect(DailyRecord.by_date(10.days.ago.to_date)).to include(old_record)
+        expect(described_class.by_date(1.day.ago.to_date)).to include(recent_record)
+        expect(described_class.by_date(10.days.ago.to_date)).to include(old_record)
       end
     end
 
@@ -46,8 +46,8 @@ RSpec.describe DailyRecord, type: :model do
       it 'returns records within the specified date range' do
         start_date = 5.days.ago.to_date
         end_date = 2.days.ago.to_date
-        expect(DailyRecord.by_date_range(start_date, end_date)).to include(recent_record)
-        expect(DailyRecord.by_date_range(start_date, end_date)).not_to include(old_record)
+        expect(described_class.by_date_range(start_date, end_date)).to include(recent_record)
+        expect(described_class.by_date_range(start_date, end_date)).not_to include(old_record)
       end
     end
   end
@@ -100,4 +100,4 @@ RSpec.describe DailyRecord, type: :model do
       end
     end
   end
-end 
+end

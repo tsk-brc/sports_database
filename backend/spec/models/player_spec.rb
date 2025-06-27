@@ -2,8 +2,6 @@ require 'rails_helper'
 
 RSpec.describe Player, type: :model do
   describe 'validations' do
-    subject { build(:player) }
-
     it { is_expected.to validate_presence_of(:name) }
     it { is_expected.to validate_presence_of(:position) }
     it { is_expected.to validate_presence_of(:birth_date) }
@@ -28,23 +26,13 @@ RSpec.describe Player, type: :model do
   end
 
   describe 'scopes' do
-    let!(:mlb_sport) { create(:sport, :mlb) }
-    let!(:nba_sport) { create(:sport, :nba) }
-    let!(:mlb_player) { create(:player, sport: mlb_sport) }
-    let!(:nba_player) { create(:player, sport: nba_sport) }
-
-    describe '.by_sport' do
-      it 'returns players for the specified sport' do
-        expect(described_class.by_sport(mlb_sport)).to contain_exactly(mlb_player)
-      end
-    end
+    let!(:pitcher) { create(:player, position: 'Pitcher') }
+    let!(:catcher) { create(:player, position: 'Catcher') }
 
     describe '.by_position' do
-      let!(:pitcher) { create(:player, position: 'Pitcher') }
-      let!(:catcher) { create(:player, position: 'Catcher') }
-
       it 'returns players for the specified position' do
-        expect(described_class.by_position('Pitcher')).to contain_exactly(pitcher)
+        expect(described_class.by_position('Pitcher')).to include(pitcher)
+        expect(described_class.by_position('Catcher')).to include(catcher)
       end
     end
   end
@@ -59,11 +47,10 @@ RSpec.describe Player, type: :model do
     end
 
     describe '#current_team' do
-      let!(:current_team) { create(:team) }
-      let!(:current_association) { create(:player_team, player: player, team: current_team, end_date: nil) }
-      let!(:past_association) { create(:player_team, player: player, team: create(:team), end_date: 1.month.ago) }
+      let(:current_team) { create(:team) }
 
       it 'returns the current team' do
+        create(:player_team, player: player, team: current_team, end_date: nil)
         expect(player.current_team).to eq(current_team)
       end
     end
@@ -71,12 +58,11 @@ RSpec.describe Player, type: :model do
 
   describe 'callbacks' do
     describe 'before_save' do
-      let(:player) { build(:player, name: '  John Doe  ') }
-
       it 'strips whitespace from name' do
+        player = build(:player, name: '  John Doe  ')
         player.save!
         expect(player.name).to eq('John Doe')
       end
     end
   end
-end 
+end

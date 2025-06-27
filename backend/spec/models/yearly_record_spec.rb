@@ -32,24 +32,24 @@ RSpec.describe YearlyRecord, type: :model do
 
     describe '.current_year' do
       it 'returns records for the current year' do
-        expect(YearlyRecord.current_year).to include(current_year_record)
-        expect(YearlyRecord.current_year).not_to include(last_year_record)
-        expect(YearlyRecord.current_year).not_to include(old_record)
+        expect(described_class.current_year).to include(current_year_record)
+        expect(described_class.current_year).not_to include(last_year_record)
+        expect(described_class.current_year).not_to include(old_record)
       end
     end
 
     describe '.by_year' do
       it 'returns records for the specified year' do
-        expect(YearlyRecord.by_year(Time.current.year)).to include(current_year_record)
-        expect(YearlyRecord.by_year(Time.current.year - 1)).to include(last_year_record)
+        expect(described_class.by_year(Time.current.year)).to include(current_year_record)
+        expect(described_class.by_year(Time.current.year - 1)).to include(last_year_record)
       end
     end
 
     describe '.recent_years' do
       it 'returns records from the last 5 years' do
-        expect(YearlyRecord.recent_years).to include(current_year_record)
-        expect(YearlyRecord.recent_years).to include(last_year_record)
-        expect(YearlyRecord.recent_years).not_to include(old_record)
+        expect(described_class.recent_years).to include(current_year_record)
+        expect(described_class.recent_years).to include(last_year_record)
+        expect(described_class.recent_years).not_to include(old_record)
       end
     end
   end
@@ -115,10 +115,10 @@ RSpec.describe YearlyRecord, type: :model do
       let(:yearly_record) { build(:yearly_record, year: '2023') }
 
       it 'converts year string to integer' do
-        yearly_record.save
+        yearly_record.save!
         expect(yearly_record.year).to be_a(Integer)
         expect(yearly_record.year).to eq(2023)
       end
     end
   end
-end 
+end

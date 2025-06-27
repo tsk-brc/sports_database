@@ -25,4 +25,4 @@ FactoryBot.define do
       position { 'Quarterback' }
     end
   end
-end 
+end

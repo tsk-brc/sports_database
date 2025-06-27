@@ -6,6 +6,7 @@ RSpec.describe Sport, type: :model do
 
     it { is_expected.to validate_presence_of(:name) }
     it { is_expected.to validate_presence_of(:code) }
+
     # MySQLは大文字小文字を区別しないため、uniquenessのcase_sensitiveテストはスキップ
     unless ActiveRecord::Base.connection.adapter_name.downcase.include?('mysql')
       it { is_expected.to validate_uniqueness_of(:name) }
@@ -91,4 +92,4 @@ RSpec.describe Sport, type: :model do
       end
     end
   end
-end 
+end

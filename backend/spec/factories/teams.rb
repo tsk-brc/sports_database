@@ -39,4 +39,4 @@ FactoryBot.define do
       division { 'East' }
     end
   end
-end 
+end

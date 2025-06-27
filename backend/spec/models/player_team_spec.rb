@@ -28,26 +28,26 @@ RSpec.describe PlayerTeam, type: :model do
 
     describe '.current' do
       it 'returns current associations' do
-        expect(PlayerTeam.current).to include(current_association)
-        expect(PlayerTeam.current).to include(future_association)
-        expect(PlayerTeam.current).not_to include(past_association)
+        expect(described_class.current).to include(current_association)
+        expect(described_class.current).to include(future_association)
+        expect(described_class.current).not_to include(past_association)
       end
     end
 
     describe '.past' do
       it 'returns past associations' do
-        expect(PlayerTeam.past).to include(past_association)
-        expect(PlayerTeam.past).not_to include(current_association)
-        expect(PlayerTeam.past).not_to include(future_association)
+        expect(described_class.past).to include(past_association)
+        expect(described_class.past).not_to include(current_association)
+        expect(described_class.past).not_to include(future_association)
       end
     end
 
     describe '.by_date' do
       it 'returns associations active on the specified date' do
         target_date = 2.weeks.ago.to_date
-        expect(PlayerTeam.by_date(target_date)).to include(current_association)
-        expect(PlayerTeam.by_date(target_date)).to include(future_association)
-        expect(PlayerTeam.by_date(target_date)).not_to include(past_association)
+        expect(described_class.by_date(target_date)).to include(current_association)
+        expect(described_class.by_date(target_date)).to include(future_association)
+        expect(described_class.by_date(target_date)).not_to include(past_association)
       end
     end
   end
@@ -110,4 +110,4 @@ RSpec.describe PlayerTeam, type: :model do
       end
     end
   end
-end 
+end

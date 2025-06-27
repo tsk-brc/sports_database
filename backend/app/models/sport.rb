@@ -8,9 +8,9 @@ class Sport < ApplicationRecord
   validates :code, presence: true, uniqueness: true, format: { with: /\A[A-Z]{2,4}\z/ }
 
   scope :ordered, -> { order(:name) }
-  scope :baseball, -> { where(code: ['MLB', 'NPB']) }
-  scope :basketball, -> { where(code: ['NBA']) }
-  scope :football, -> { where(code: ['NFL']) }
+  scope :baseball, -> { where(code: [ 'MLB', 'NPB' ]) }
+  scope :basketball, -> { where(code: [ 'NBA' ]) }
+  scope :football, -> { where(code: [ 'NFL' ]) }
 
   # 競技ごとの統計フィールド定義
   def stat_fields
@@ -37,15 +37,15 @@ class Sport < ApplicationRecord
 
   # 競技タイプ判定メソッド
   def baseball?
-    ['MLB', 'NPB'].include?(code)
+    [ 'MLB', 'NPB' ].include?(code)
   end
 
   def basketball?
-    ['NBA'].include?(code)
+    [ 'NBA' ].include?(code)
   end
 
   def football?
-    ['NFL'].include?(code)
+    [ 'NFL' ].include?(code)
   end
 
   # 競技ごとの計算メソッド

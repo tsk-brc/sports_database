@@ -25,4 +25,4 @@ FactoryBot.define do
       stats { { 'passing_yards' => 4500, 'touchdowns' => 35, 'interceptions' => 8 } }
     end
   end
-end 
+end

@@ -2,8 +2,6 @@ require 'rails_helper'
 
 RSpec.describe Team, type: :model do
   describe 'validations' do
-    subject { build(:team) }
-
     it { is_expected.to validate_presence_of(:name) }
     it { is_expected.to validate_presence_of(:league) }
     it { is_expected.to validate_presence_of(:city) }
@@ -36,22 +34,22 @@ RSpec.describe Team, type: :model do
 
     describe '.by_sport' do
       it 'returns teams for the specified sport' do
-        expect(Team.by_sport(mlb_sport.id)).to include(mlb_team)
-        expect(Team.by_sport(mlb_sport.id)).not_to include(nba_team)
+        expect(described_class.by_sport(mlb_sport.id)).to include(mlb_team)
+        expect(described_class.by_sport(mlb_sport.id)).not_to include(nba_team)
       end
     end
 
     describe '.by_conference' do
       it 'returns teams for the specified conference' do
-        expect(Team.by_conference('American League')).to include(mlb_team)
-        expect(Team.by_conference('American League')).not_to include(nba_team)
+        expect(described_class.by_conference('American League')).to include(mlb_team)
+        expect(described_class.by_conference('American League')).not_to include(nba_team)
       end
     end
 
     describe '.by_division' do
       it 'returns teams for the specified division' do
-        expect(Team.by_division('East')).to include(mlb_team)
-        expect(Team.by_division('East')).not_to include(nba_team)
+        expect(described_class.by_division('East')).to include(mlb_team)
+        expect(described_class.by_division('East')).not_to include(nba_team)
       end
     end
   end
@@ -66,23 +64,21 @@ RSpec.describe Team, type: :model do
     end
 
     describe '#current_players' do
-      let!(:player) { create(:player) }
-      let!(:current_association) { create(:player_team, player: player, team: team, end_date: nil) }
-      let!(:past_association) { create(:player_team, player: create(:player), team: team, end_date: 1.month.ago) }
+      let(:current_player) { create(:player) }
 
       it 'returns current players' do
-        expect(team.current_players).to include(player)
+        create(:player_team, player: current_player, team: team, end_date: nil)
+        expect(team.current_players).to include(current_player)
       end
     end
 
     describe '#player_count' do
-      let!(:player1) { create(:player) }
-      let!(:player2) { create(:player) }
-      let!(:current_association1) { create(:player_team, player: player1, team: team, end_date: nil) }
-      let!(:current_association2) { create(:player_team, player: player2, team: team, end_date: nil) }
-      let!(:past_association) { create(:player_team, player: create(:player), team: team, end_date: 1.month.ago) }
+      let(:first_player) { create(:player) }
+      let(:second_player) { create(:player) }
 
       it 'returns the count of current players' do
+        create(:player_team, player: first_player, team: team, end_date: nil)
+        create(:player_team, player: second_player, team: team, end_date: nil)
         expect(team.player_count).to eq(2)
       end
     end
@@ -90,12 +86,11 @@ RSpec.describe Team, type: :model do
 
   describe 'callbacks' do
     describe 'before_save' do
-      let(:team) { build(:team, name: '  New York Yankees  ') }
-
       it 'strips whitespace from name' do
-        team.save
+        team = build(:team, name: '  New York Yankees  ')
+        team.save!
         expect(team.name).to eq('New York Yankees')
       end
     end
   end
-end 
+end

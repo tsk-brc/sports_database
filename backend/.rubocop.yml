@@ -38,9 +38,6 @@ Layout/MultilineMethodCallIndentation:
 Layout/ArrayAlignment:
   EnforcedStyle: with_fixed_indentation
 
-Layout/HashAlignment:
-  EnforcedStyle: with_fixed_indentation
-
 # 命名規則
 Naming/VariableNumber:
   EnforcedStyle: snake_case
@@ -83,9 +80,6 @@ Style/BlockDelimiters:
 
 Style/Lambda:
   EnforcedStyle: literal
-
-Style/Proc:
-  EnforcedStyle: lambda
 
 Style/ParallelAssignment:
   Enabled: false
