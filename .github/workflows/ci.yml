@@ -9,30 +9,50 @@ on:
 jobs:
   rubocop:
     runs-on: ubuntu-latest
-    
     steps:
     - uses: actions/checkout@v4
-    
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
       with:
         ruby-version: '3.2'
         bundler-cache: true
-    
     - name: Install dependencies
       run: |
         cd backend
         bundle install
-    
     - name: Run RuboCop
       run: |
         cd backend
         bundle exec rubocop --parallel --format github
 
-  test:
+  prettier:
     runs-on: ubuntu-latest
-    needs: rubocop
-    
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install frontend dependencies
+      run: |
+        cd frontend
+        npm ci
+    - name: Check frontend formatting
+      run: |
+        cd frontend
+        npx prettier --check "src/**/*.{js,jsx,ts,tsx,css,md}"
+
+  frontend-test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install frontend dependencies
+      run: |
+        cd frontend
+        npm ci
+    - name: Run frontend tests
+      run: |
+        cd frontend
+        npm test
+
+  backend-test:
+    runs-on: ubuntu-latest
     services:
       mysql:
         image: mysql:8.0
@@ -42,21 +62,17 @@ jobs:
         ports:
           - 3306:3306
         options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
-    
     steps:
     - uses: actions/checkout@v4
-    
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
       with:
         ruby-version: '3.2'
         bundler-cache: true
-    
     - name: Install dependencies
       run: |
         cd backend
         bundle install
-    
     - name: Set up database
       run: |
         cd backend
@@ -65,26 +81,23 @@ jobs:
       env:
         RAILS_ENV: test
         DATABASE_URL: mysql2://root:password@127.0.0.1:3306/sports_database_test
-    
     - name: Run backend tests
       run: |
         cd backend
         bundle exec rspec --format documentation
       env:
         RAILS_ENV: test
-        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/sports_database_test 
+        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/sports_database_test
 
+  yaml-lint:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
     - name: Install frontend dependencies
       run: |
         cd frontend
         npm ci
-
-    - name: Check frontend formatting
+    - name: Lint YAML files
       run: |
         cd frontend
-        npx prettier --check "src/**/*.{js,jsx,ts,tsx,css,md}"
-
-    - name: Run frontend tests
-      run: |
-        cd frontend
-        npm test 
+        npm run lint:yaml 
