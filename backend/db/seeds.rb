@@ -36,46 +36,46 @@ puts "Creating MLB teams..."
 
 mlb_teams = [
   # American League - East
-  { name: 'New York Yankees', league: 'American League', conference: 'American League', division: 'East' },
-  { name: 'Boston Red Sox', league: 'American League', conference: 'American League', division: 'East' },
-  { name: 'Toronto Blue Jays', league: 'American League', conference: 'American League', division: 'East' },
-  { name: 'Tampa Bay Rays', league: 'American League', conference: 'American League', division: 'East' },
-  { name: 'Baltimore Orioles', league: 'American League', conference: 'American League', division: 'East' },
+  { name: 'New York Yankees', league: 'MLB', conference: 'American League', division: 'East' },
+  { name: 'Boston Red Sox', league: 'MLB', conference: 'American League', division: 'East' },
+  { name: 'Toronto Blue Jays', league: 'MLB', conference: 'American League', division: 'East' },
+  { name: 'Tampa Bay Rays', league: 'MLB', conference: 'American League', division: 'East' },
+  { name: 'Baltimore Orioles', league: 'MLB', conference: 'American League', division: 'East' },
   
   # American League - Central
-  { name: 'Cleveland Guardians', league: 'American League', conference: 'American League', division: 'Central' },
-  { name: 'Minnesota Twins', league: 'American League', conference: 'American League', division: 'Central' },
-  { name: 'Chicago White Sox', league: 'American League', conference: 'American League', division: 'Central' },
-  { name: 'Detroit Tigers', league: 'American League', conference: 'American League', division: 'Central' },
-  { name: 'Kansas City Royals', league: 'American League', conference: 'American League', division: 'Central' },
+  { name: 'Cleveland Guardians', league: 'MLB', conference: 'American League', division: 'Central' },
+  { name: 'Minnesota Twins', league: 'MLB', conference: 'American League', division: 'Central' },
+  { name: 'Chicago White Sox', league: 'MLB', conference: 'American League', division: 'Central' },
+  { name: 'Detroit Tigers', league: 'MLB', conference: 'American League', division: 'Central' },
+  { name: 'Kansas City Royals', league: 'MLB', conference: 'American League', division: 'Central' },
   
   # American League - West
-  { name: 'Houston Astros', league: 'American League', conference: 'American League', division: 'West' },
-  { name: 'Texas Rangers', league: 'American League', conference: 'American League', division: 'West' },
-  { name: 'Seattle Mariners', league: 'American League', conference: 'American League', division: 'West' },
-  { name: 'Los Angeles Angels', league: 'American League', conference: 'American League', division: 'West' },
-  { name: 'Oakland Athletics', league: 'American League', conference: 'American League', division: 'West' },
+  { name: 'Houston Astros', league: 'MLB', conference: 'American League', division: 'West' },
+  { name: 'Texas Rangers', league: 'MLB', conference: 'American League', division: 'West' },
+  { name: 'Seattle Mariners', league: 'MLB', conference: 'American League', division: 'West' },
+  { name: 'Los Angeles Angels', league: 'MLB', conference: 'American League', division: 'West' },
+  { name: 'Oakland Athletics', league: 'MLB', conference: 'American League', division: 'West' },
   
   # National League - East
-  { name: 'Atlanta Braves', league: 'National League', conference: 'National League', division: 'East' },
-  { name: 'New York Mets', league: 'National League', conference: 'National League', division: 'East' },
-  { name: 'Philadelphia Phillies', league: 'National League', conference: 'National League', division: 'East' },
-  { name: 'Washington Nationals', league: 'National League', conference: 'National League', division: 'East' },
-  { name: 'Miami Marlins', league: 'National League', conference: 'National League', division: 'East' },
+  { name: 'Atlanta Braves', league: 'MLB', conference: 'National League', division: 'East' },
+  { name: 'New York Mets', league: 'MLB', conference: 'National League', division: 'East' },
+  { name: 'Philadelphia Phillies', league: 'MLB', conference: 'National League', division: 'East' },
+  { name: 'Washington Nationals', league: 'MLB', conference: 'National League', division: 'East' },
+  { name: 'Miami Marlins', league: 'MLB', conference: 'National League', division: 'East' },
   
   # National League - Central
-  { name: 'Milwaukee Brewers', league: 'National League', conference: 'National League', division: 'Central' },
-  { name: 'Chicago Cubs', league: 'National League', conference: 'National League', division: 'Central' },
-  { name: 'Cincinnati Reds', league: 'National League', conference: 'National League', division: 'Central' },
-  { name: 'Pittsburgh Pirates', league: 'National League', conference: 'National League', division: 'Central' },
-  { name: 'St. Louis Cardinals', league: 'National League', conference: 'National League', division: 'Central' },
+  { name: 'Milwaukee Brewers', league: 'MLB', conference: 'National League', division: 'Central' },
+  { name: 'Chicago Cubs', league: 'MLB', conference: 'National League', division: 'Central' },
+  { name: 'Cincinnati Reds', league: 'MLB', conference: 'National League', division: 'Central' },
+  { name: 'Pittsburgh Pirates', league: 'MLB', conference: 'National League', division: 'Central' },
+  { name: 'St. Louis Cardinals', league: 'MLB', conference: 'National League', division: 'Central' },
   
   # National League - West
-  { name: 'Los Angeles Dodgers', league: 'National League', conference: 'National League', division: 'West' },
-  { name: 'San Francisco Giants', league: 'National League', conference: 'National League', division: 'West' },
-  { name: 'San Diego Padres', league: 'National League', conference: 'National League', division: 'West' },
-  { name: 'Arizona Diamondbacks', league: 'National League', conference: 'National League', division: 'West' },
-  { name: 'Colorado Rockies', league: 'National League', conference: 'National League', division: 'West' }
+  { name: 'Los Angeles Dodgers', league: 'MLB', conference: 'National League', division: 'West' },
+  { name: 'San Francisco Giants', league: 'MLB', conference: 'National League', division: 'West' },
+  { name: 'San Diego Padres', league: 'MLB', conference: 'National League', division: 'West' },
+  { name: 'Arizona Diamondbacks', league: 'MLB', conference: 'National League', division: 'West' },
+  { name: 'Colorado Rockies', league: 'MLB', conference: 'National League', division: 'West' }
 ]
 
 mlb_teams.each do |team_data|
@@ -87,20 +87,20 @@ puts "Creating NPB teams..."
 
 npb_teams = [
   # Central League
-  { name: 'Yomiuri Giants', league: 'Central League', conference: 'Central League', division: 'Central' },
-  { name: 'Hanshin Tigers', league: 'Central League', conference: 'Central League', division: 'Central' },
-  { name: 'Chunichi Dragons', league: 'Central League', conference: 'Central League', division: 'Central' },
-  { name: 'Hiroshima Toyo Carp', league: 'Central League', conference: 'Central League', division: 'Central' },
-  { name: 'Yokohama DeNA BayStars', league: 'Central League', conference: 'Central League', division: 'Central' },
-  { name: 'Tokyo Yakult Swallows', league: 'Central League', conference: 'Central League', division: 'Central' },
+  { name: 'Yomiuri Giants', league: 'NPB', conference: 'Central League', division: 'Central' },
+  { name: 'Hanshin Tigers', league: 'NPB', conference: 'Central League', division: 'Central' },
+  { name: 'Chunichi Dragons', league: 'NPB', conference: 'Central League', division: 'Central' },
+  { name: 'Hiroshima Toyo Carp', league: 'NPB', conference: 'Central League', division: 'Central' },
+  { name: 'Yokohama DeNA BayStars', league: 'NPB', conference: 'Central League', division: 'Central' },
+  { name: 'Tokyo Yakult Swallows', league: 'NPB', conference: 'Central League', division: 'Central' },
   
   # Pacific League
-  { name: 'Fukuoka SoftBank Hawks', league: 'Pacific League', conference: 'Pacific League', division: 'Pacific' },
-  { name: 'Saitama Seibu Lions', league: 'Pacific League', conference: 'Pacific League', division: 'Pacific' },
-  { name: 'Hokkaido Nippon-Ham Fighters', league: 'Pacific League', conference: 'Pacific League', division: 'Pacific' },
-  { name: 'Tohoku Rakuten Golden Eagles', league: 'Pacific League', conference: 'Pacific League', division: 'Pacific' },
-  { name: 'Chiba Lotte Marines', league: 'Pacific League', conference: 'Pacific League', division: 'Pacific' },
-  { name: 'Orix Buffaloes', league: 'Pacific League', conference: 'Pacific League', division: 'Pacific' }
+  { name: 'Fukuoka SoftBank Hawks', league: 'NPB', conference: 'Pacific League', division: 'Pacific' },
+  { name: 'Saitama Seibu Lions', league: 'NPB', conference: 'Pacific League', division: 'Pacific' },
+  { name: 'Hokkaido Nippon-Ham Fighters', league: 'NPB', conference: 'Pacific League', division: 'Pacific' },
+  { name: 'Tohoku Rakuten Golden Eagles', league: 'NPB', conference: 'Pacific League', division: 'Pacific' },
+  { name: 'Chiba Lotte Marines', league: 'NPB', conference: 'Pacific League', division: 'Pacific' },
+  { name: 'Orix Buffaloes', league: 'NPB', conference: 'Pacific League', division: 'Pacific' }
 ]
 
 npb_teams.each do |team_data|
