@@ -141,8 +141,8 @@ describe('BaseballPage', () => {
     render(<BaseballPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Shohei Ohtani')).toBeInTheDocument();
-      expect(screen.getByText('Yoshinobu Yamamoto')).toBeInTheDocument();
+      expect(screen.getAllByText('Test Player')).toHaveLength(2); // 2つの年度で表示される
+      expect(screen.getByText('Hitter Only')).toBeInTheDocument();
     });
   });
 
@@ -157,6 +157,9 @@ describe('BaseballPage', () => {
   it('shows only all-period summary in all mode', async () => {
     render(<BaseballPage />);
     await screen.findByText('MLB & NPB 選手データベース'); // ローディング完了待ち
+    const comboboxes = await screen.findAllByRole('combobox');
+    userEvent.click(comboboxes[3]); // 期間のセレクトボックス
+    userEvent.click(await screen.findByText('全期間合算'));
     await waitFor(() => {
       const h4sAll = screen.getAllByRole('heading', { level: 4 });
       expect(h4sAll.some((h) => h.textContent?.includes('全期間合算成績'))).toBe(true);
@@ -241,6 +244,9 @@ describe('BaseballPage', () => {
   it('shows correct stats in all mode and toggles yearly records', async () => {
     render(<BaseballPage />);
     await screen.findByText('MLB & NPB 選手データベース');
+    const comboboxes = await screen.findAllByRole('combobox');
+    userEvent.click(comboboxes[3]); // 期間のセレクトボックス
+    userEvent.click(await screen.findByText('全期間合算'));
     await waitFor(() => {
       const h4sAll = screen.getAllByRole('heading', { level: 4 });
       expect(h4sAll.some((h) => h.textContent?.includes('全期間合算成績'))).toBe(true);
@@ -263,7 +269,7 @@ describe('BaseballPage', () => {
     render(<BaseballPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Shohei Ohtani')).toBeInTheDocument();
+      expect(screen.getAllByText('Test Player')).toHaveLength(2); // 2つの年度で表示される
     });
 
     // ... 既存のコード ...
