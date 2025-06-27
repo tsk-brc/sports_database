@@ -15,4 +15,92 @@ export interface Statistics {
 export interface HomeData {
   sports: Sport[];
   statistics: Statistics;
+}
+
+// 新しい型定義
+export interface Team {
+  id: number;
+  name: string;
+  league: string;
+  conference: string;
+  division: string;
+  sport_id: number;
+}
+
+export interface Player {
+  id: number;
+  name: string;
+  position: string;
+  birth_date: string;
+  height: number | null;
+  weight: number | null;
+  sport_id: number;
+  player_identifier: string | null;
+  sport?: Sport;
+  current_team?: Team;
+  related_players?: Player[];
+  cross_sport_career_stats?: Record<string, any>;
+}
+
+export interface PlayerTeam {
+  id: number;
+  player_id: number;
+  team_id: number;
+  start_date: string;
+  end_date: string | null;
+  team: Team;
+}
+
+export interface YearlyRecord {
+  id: number;
+  player_id: number;
+  team_id: number;
+  sport_id: number;
+  year: number;
+  games_played: number | null;
+  stats: Record<string, any>;
+  notes: string | null;
+}
+
+export interface DailyRecord {
+  id: number;
+  player_id: number;
+  team_id: number;
+  sport_id: number;
+  game_date: string;
+  stats: Record<string, any>;
+  notes: string | null;
+}
+
+export interface BaseballPlayerData {
+  players: Player[];
+  teams: Team[];
+  yearly_records: YearlyRecord[];
+  daily_records: DailyRecord[];
+}
+
+export interface BaseballStats {
+  batting?: {
+    at_bats?: number;
+    hits?: number;
+    runs?: number;
+    rbis?: number;
+    home_runs?: number;
+    stolen_bases?: number;
+    walks?: number;
+    strikeouts?: number;
+    batting_average?: number;
+  };
+  pitching?: {
+    innings_pitched?: number;
+    hits_allowed?: number;
+    runs_allowed?: number;
+    earned_runs?: number;
+    walks?: number;
+    strikeouts?: number;
+    wins?: number;
+    losses?: number;
+    era?: number;
+    whip?: number;
+  };
 } 

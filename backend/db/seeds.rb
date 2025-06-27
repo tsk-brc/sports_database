@@ -245,33 +245,27 @@ puts "Creating sample MLB players..."
 
 mlb_players = [
   { name: 'Mike Trout', position: 'CF', birth_date: '1991-08-07', height: 188, weight: 107 },
-  { name: 'Shohei Ohtani', position: 'P/DH', birth_date: '1994-07-05', height: 193, weight: 95 },
-  { name: 'Aaron Judge', position: 'RF', birth_date: '1992-04-26', height: 201, weight: 127 }
+  { name: 'Shohei Ohtani', position: 'P/DH', birth_date: '1994-07-05', height: 193, weight: 95, player_identifier: 'ohtani_shohei_19940705' },
+  { name: 'Aaron Judge', position: 'RF', birth_date: '1992-04-26', height: 201, weight: 127 },
+  { name: 'Yoshinobu Yamamoto', position: 'P', birth_date: '1998-08-17', height: 178, weight: 80, player_identifier: 'yamamoto_yoshinobu_19980817' }
 ]
 
 mlb_players.each do |player_data|
-  Player.find_or_create_by!(name: player_data[:name], birth_date: player_data[:birth_date], sport: mlb, player_identifier: player_data[:player_identifier]) do |player|
-    player.position = player_data[:position]
-    player.height = player_data[:height]
-    player.weight = player_data[:weight]
-  end
+  Player.create!(player_data.merge(sport: mlb))
 end
 
 # サンプル選手データ（NPB）
 puts "Creating sample NPB players..."
 
 npb_players = [
-  { name: 'Yoshinobu Yamamoto', position: 'P', birth_date: '1998-08-17', height: 178, weight: 80 },
+  { name: 'Yoshinobu Yamamoto', position: 'P', birth_date: '1998-08-17', height: 178, weight: 80, player_identifier: 'yamamoto_yoshinobu_19980817' },
+  { name: 'Shohei Ohtani', position: 'P/DH', birth_date: '1994-07-05', height: 193, weight: 95, player_identifier: 'ohtani_shohei_19940705' },
   { name: 'Munetaka Murakami', position: '3B', birth_date: '2000-02-02', height: 183, weight: 95 },
   { name: 'Roki Sasaki', position: 'P', birth_date: '2001-11-03', height: 189, weight: 85 }
 ]
 
 npb_players.each do |player_data|
-  Player.find_or_create_by!(name: player_data[:name], birth_date: player_data[:birth_date], sport: npb, player_identifier: player_data[:player_identifier]) do |player|
-    player.position = player_data[:position]
-    player.height = player_data[:height]
-    player.weight = player_data[:weight]
-  end
+  Player.create!(player_data.merge(sport: npb))
 end
 
 # サンプル選手データ（NBA）
@@ -335,9 +329,36 @@ end
 mlb_yamamoto = Player.find_by(name: 'Yoshinobu Yamamoto', sport: mlb)
 mlb_team_dodgers = Team.find_by(name: 'Los Angeles Dodgers')
 if mlb_yamamoto && mlb_team_dodgers
-  PlayerTeam.find_or_create_by!(player: mlb_yamamoto, team: mlb_team_dodgers, start_date: '2024-01-01') do |pt|
-    pt.end_date = nil
-  end
+  PlayerTeam.create!(
+    player: mlb_yamamoto,
+    team: mlb_team_dodgers,
+    start_date: '2024-01-01',
+    end_date: nil
+  )
+end
+
+# NPB選手のチーム所属（大谷翔平）
+npb_ohtani = Player.find_by(name: 'Shohei Ohtani', sport: npb)
+npb_team_fighters = Team.find_by(name: 'Hokkaido Nippon-Ham Fighters')
+if npb_ohtani && npb_team_fighters
+  PlayerTeam.create!(
+    player: npb_ohtani,
+    team: npb_team_fighters,
+    start_date: '2013-04-01',
+    end_date: '2017-12-31'
+  )
+end
+
+# MLB選手のチーム所属（大谷翔平）
+mlb_ohtani = Player.find_by(name: 'Shohei Ohtani', sport: mlb)
+mlb_team_angels = Team.find_by(name: 'Los Angeles Angels')
+if mlb_ohtani && mlb_team_angels
+  PlayerTeam.create!(
+    player: mlb_ohtani,
+    team: mlb_team_angels,
+    start_date: '2018-01-01',
+    end_date: '2023-12-31'
+  )
 end
 
 # NBA選手のチーム所属
@@ -459,9 +480,13 @@ end
 
 # MLB選手の年次記録（山本由伸）
 if mlb_yamamoto && mlb_team_dodgers
-  YearlyRecord.find_or_create_by!(player: mlb_yamamoto, team: mlb_team_dodgers, sport: mlb, year: 2024) do |yr|
-    yr.games_played = 15
-    yr.stats = {
+  YearlyRecord.create!(
+    player: mlb_yamamoto,
+    team: mlb_team_dodgers,
+    sport: mlb,
+    year: 2024,
+    games_played: 15,
+    stats: {
       'innings_pitched' => 85,
       'hits_allowed' => 75,
       'runs_allowed' => 35,
@@ -472,9 +497,77 @@ if mlb_yamamoto && mlb_team_dodgers
       'losses' => 4,
       'era' => 3.39,
       'whip' => 1.18
-    }
-    yr.notes = 'First MLB season - adapting to new league'
-  end
+    },
+    notes: 'First MLB season - adapting to new league'
+  )
+end
+
+# NPB選手の年次記録（大谷翔平）
+if npb_ohtani && npb_team_fighters
+  YearlyRecord.create!(
+    player: npb_ohtani,
+    team: npb_team_fighters,
+    sport: npb,
+    year: 2016,
+    games_played: 140,
+    stats: {
+      # 投球成績
+      'innings_pitched' => 140,
+      'hits_allowed' => 118,
+      'runs_allowed' => 45,
+      'earned_runs' => 42,
+      'walks' => 55,
+      'strikeouts' => 174,
+      'wins' => 10,
+      'losses' => 4,
+      'era' => 2.12,
+      'whip' => 1.24,
+      # 打撃成績
+      'at_bats' => 382,
+      'hits' => 104,
+      'runs' => 65,
+      'rbis' => 44,
+      'home_runs' => 22,
+      'stolen_bases' => 7,
+      'walks' => 54,
+      'strikeouts' => 98
+    },
+    notes: 'Outstanding dual-threat season in NPB'
+  )
+end
+
+# MLB選手の年次記録（大谷翔平）
+if mlb_ohtani && mlb_team_angels
+  YearlyRecord.create!(
+    player: mlb_ohtani,
+    team: mlb_team_angels,
+    sport: mlb,
+    year: 2023,
+    games_played: 135,
+    stats: {
+      # 投球成績
+      'innings_pitched' => 132,
+      'hits_allowed' => 85,
+      'runs_allowed' => 55,
+      'earned_runs' => 51,
+      'walks' => 55,
+      'strikeouts' => 167,
+      'wins' => 10,
+      'losses' => 5,
+      'era' => 3.14,
+      'whip' => 1.06,
+      # 打撃成績
+      'at_bats' => 497,
+      'hits' => 151,
+      'runs' => 95,
+      'rbis' => 95,
+      'home_runs' => 44,
+      'stolen_bases' => 20,
+      'walks' => 91,
+      'strikeouts' => 184
+    },
+    notes: 'MVP season with outstanding dual performance'
+  )
 end
 
 puts "Created YearlyRecord data"
