@@ -43,6 +43,7 @@ docker-compose up -d
 - **MLB**: Major League Baseball（アメリカのプロ野球）
 - **NPB**: Nippon Professional Baseball（日本のプロ野球）
 - **NBA**: National Basketball Association（アメリカのプロバスケットボール）
+- **B.LEAGUE**: B.LEAGUE（日本のプロバスケットボール）
 - **NFL**: National Football League（アメリカのプロフットボール）
 
 ### テーブル構成
@@ -57,7 +58,7 @@ docker-compose up -d
 
 ### 競技別統計管理
 - **野球（MLB/NPB）**: 打撃・投球統計
-- **バスケットボール（NBA）**: 攻撃・守備統計
+- **バスケットボール（NBA/B.LEAGUE）**: 攻撃・守備統計
 - **フットボール（NFL）**: 攻撃・守備統計
 
 ### データ管理
@@ -274,12 +275,14 @@ make frontend-test # Jestテスト実行
 - **MLB**: 30チーム（American League 15、National League 15）
 - **NPB**: 12チーム（Central League 6、Pacific League 6）
 - **NBA**: 30チーム（Eastern Conference 15、Western Conference 15）
+- **B.LEAGUE**: 24チーム（B1リーグ 24）
 - **NFL**: 32チーム（AFC 16、NFC 16）
 
 ### サンプル選手
 - **MLB**: Mike Trout、Shohei Ohtani、Aaron Judge
 - **NPB**: Yoshinobu Yamamoto、Munetaka Murakami、Roki Sasaki
 - **NBA**: LeBron James、Stephen Curry、Kevin Durant
+- **B.LEAGUE**: Yudai Baba、Daiki Tanaka、Kosuke Kanamaru
 - **NFL**: Tom Brady、Patrick Mahomes、Aaron Rodgers
 
 ## 🔧 開発環境

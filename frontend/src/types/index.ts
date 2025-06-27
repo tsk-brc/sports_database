@@ -104,3 +104,33 @@ export interface BaseballStats {
     whip?: number;
   };
 }
+
+export interface NBAPlayerData {
+  players: Player[];
+  teams: Team[];
+  yearly_records: YearlyRecord[];
+  daily_records: DailyRecord[];
+}
+
+export interface NBAStats {
+  games_played?: number;
+  points?: number;
+  rebounds?: number;
+  offensive_rebounds?: number;
+  defensive_rebounds?: number;
+  assists?: number;
+  steals?: number;
+  blocks?: number;
+  turnovers?: number;
+  fouls?: number;
+  field_goals_made?: number;
+  field_goals_attempted?: number;
+  field_goal_percentage?: number;
+  three_pointers_made?: number;
+  three_pointers_attempted?: number;
+  three_point_percentage?: number;
+  free_throws_made?: number;
+  free_throws_attempted?: number;
+  free_throw_percentage?: number;
+  minutes_played?: number;
+}

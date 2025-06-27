@@ -5,11 +5,11 @@ class Sport < ApplicationRecord
   has_many :yearly_records, dependent: :destroy
 
   validates :name, presence: true, uniqueness: true
-  validates :code, presence: true, uniqueness: true, format: { with: /\A[A-Z]{2,4}\z/ }
+  validates :code, presence: true, uniqueness: true, format: { with: /\A[A-Z](?:[A-Z]+|\.[A-Z]+){1,2}\z/ }
 
   scope :ordered, -> { order(:name) }
   scope :baseball, -> { where(code: [ 'MLB', 'NPB' ]) }
-  scope :basketball, -> { where(code: [ 'NBA' ]) }
+  scope :basketball, -> { where(code: [ 'NBA', 'B.LEAGUE' ]) }
   scope :football, -> { where(code: [ 'NFL' ]) }
 
   # 競技ごとの統計フィールド定義
@@ -20,7 +20,7 @@ class Sport < ApplicationRecord
         batting: %w(at_bats hits home_runs rbis runs stolen_bases doubles triples walks strikeouts),
         pitching: %w(innings_pitched hits_allowed runs_allowed earned_runs walks_allowed strikeouts wins losses saves era whip),
       }
-    when 'NBA'
+    when 'NBA', 'B.LEAGUE'
       {
         offense: %w(points field_goals field_goal_attempts three_pointers three_point_attempts free_throws free_throw_attempts),
         defense: %w(rebounds offensive_rebounds defensive_rebounds assists steals blocks turnovers fouls),
@@ -41,7 +41,7 @@ class Sport < ApplicationRecord
   end
 
   def basketball?
-    [ 'NBA' ].include?(code)
+    [ 'NBA', 'B.LEAGUE' ].include?(code)
   end
 
   def football?
@@ -66,7 +66,7 @@ class Sport < ApplicationRecord
         return 0.0 if plate_appearances.zero?
         ((stats['hits'].to_i + stats['walks'].to_i).to_f / plate_appearances).round(3)
       end
-    when 'NBA'
+    when 'NBA', 'B.LEAGUE'
       case stat_type
       when 'field_goal_percentage'
         return 0.0 if stats['field_goal_attempts'].nil? || stats['field_goal_attempts'].zero?

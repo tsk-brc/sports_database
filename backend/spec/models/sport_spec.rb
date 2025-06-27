@@ -44,8 +44,10 @@ RSpec.describe Sport, type: :model do
     end
 
     describe '.basketball' do
-      it 'returns only basketball sports' do
-        expect(described_class.basketball).to contain_exactly(nba)
+      let!(:bleague) { create(:sport, code: 'B.LEAGUE', name: 'B.LEAGUE') }
+
+      it 'returns only basketball sports (NBA and B.LEAGUE)' do
+        expect(described_class.basketball).to contain_exactly(nba, bleague)
       end
     end
 
@@ -71,9 +73,11 @@ RSpec.describe Sport, type: :model do
     end
 
     describe '#basketball?' do
-      it 'returns true for basketball sports' do
+      it 'returns true for basketball sports (NBA and B.LEAGUE)' do
         nba_sport = create(:sport, :nba)
+        bleague_sport = create(:sport, code: 'B.LEAGUE', name: 'B.LEAGUE')
         expect(nba_sport.basketball?).to be true
+        expect(bleague_sport.basketball?).to be true
       end
 
       it 'returns false for non-basketball sports' do
@@ -90,6 +94,42 @@ RSpec.describe Sport, type: :model do
       it 'returns false for non-football sports' do
         expect(sport.football?).to be false
       end
+    end
+  end
+
+  describe 'stat_fields and calculate_stats for basketball' do
+    let(:nba) { create(:sport, code: 'NBA', name: 'NBA') }
+    let(:bleague) { create(:sport, code: 'B.LEAGUE', name: 'B.LEAGUE') }
+    let(:basketball_stats) do
+      {
+        'points' => 30,
+        'field_goals' => 10,
+        'field_goal_attempts' => 20,
+        'three_pointers' => 3,
+        'three_point_attempts' => 7,
+        'free_throws' => 7,
+        'free_throw_attempts' => 8,
+      }
+    end
+
+    it 'returns correct stat_fields for NBA and B.LEAGUE' do
+      expect(nba.stat_fields.keys).to include(:offense, :defense)
+      expect(bleague.stat_fields.keys).to include(:offense, :defense)
+    end
+
+    it 'calculates field_goal_percentage for NBA and B.LEAGUE' do
+      expect(nba.calculate_stats(basketball_stats, 'field_goal_percentage')).to eq(0.5)
+      expect(bleague.calculate_stats(basketball_stats, 'field_goal_percentage')).to eq(0.5)
+    end
+
+    it 'calculates three_point_percentage for NBA and B.LEAGUE' do
+      expect(nba.calculate_stats(basketball_stats, 'three_point_percentage')).to eq(0.429)
+      expect(bleague.calculate_stats(basketball_stats, 'three_point_percentage')).to eq(0.429)
+    end
+
+    it 'calculates free_throw_percentage for NBA and B.LEAGUE' do
+      expect(nba.calculate_stats(basketball_stats, 'free_throw_percentage')).to eq(0.875)
+      expect(bleague.calculate_stats(basketball_stats, 'free_throw_percentage')).to eq(0.875)
     end
   end
 end

@@ -5,8 +5,9 @@ class Api::BaseballController < ApplicationController
     npb = Sport.find_by(code: 'NPB')
 
     # 選手データを取得（関連する選手情報も含める）
-    players = Player.where(sport: [ mlb, npb ])
-                   .includes(:sport, :teams, :player_teams, :yearly_records, :daily_records)
+    players = Player.joins(:sport)
+                   .where(sports: { code: [ 'MLB', 'NPB' ] })
+                   .includes(:sport)
                    .order(:name)
 
     # チームデータを取得
