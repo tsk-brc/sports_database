@@ -66,8 +66,7 @@ const BasketballPage: React.FC = () => {
   // 年度ごと or 全期間で表示するデータを作成
   let displayList:
     | { player: Player; record: YearlyRecord }[]
-    | { player: Player; sum: Record<string, number>; records: YearlyRecord[] }[] =
-    [];
+    | { player: Player; sum: Record<string, number>; records: YearlyRecord[] }[] = [];
   if (data) {
     if (periodType === 'annual') {
       displayList = data.yearly_records
@@ -105,7 +104,11 @@ const BasketballPage: React.FC = () => {
           if (selectedLeague !== 'all' && player.sport?.code !== selectedLeague) return false;
           if (!player.name.toLowerCase().includes(searchTerm.toLowerCase())) return false;
           const records = data.yearly_records.filter((r) => r.player_id === player.id);
-          const sum = sumStats(records, ['points_per_game', 'rebounds_per_game', 'assists_per_game']);
+          const sum = sumStats(records, [
+            'points_per_game',
+            'rebounds_per_game',
+            'assists_per_game',
+          ]);
           if (
             (sortKey === 'points_per_game' || sortKey === 'rebounds_per_game') &&
             (!sum[sortKey] || Number(sum[sortKey]) < 1)
@@ -115,7 +118,11 @@ const BasketballPage: React.FC = () => {
         })
         .map((player) => {
           const records = data.yearly_records.filter((r) => r.player_id === player.id);
-          const sum = sumStats(records, ['points_per_game', 'rebounds_per_game', 'assists_per_game']);
+          const sum = sumStats(records, [
+            'points_per_game',
+            'rebounds_per_game',
+            'assists_per_game',
+          ]);
           return {
             player,
             sum,
@@ -352,7 +359,9 @@ const BasketballPage: React.FC = () => {
               options={sortKeyOptions}
               value={sortKeyOptions.find((opt) => opt.value === sortKey)}
               onChange={(opt) =>
-                setSortKey(opt ? (opt.value as 'name' | 'points_per_game' | 'rebounds_per_game') : 'name')
+                setSortKey(
+                  opt ? (opt.value as 'name' | 'points_per_game' | 'rebounds_per_game') : 'name'
+                )
               }
               isSearchable={false}
               styles={{ menu: (base) => ({ ...base, zIndex: 20 }) }}
