@@ -18,7 +18,7 @@ class Sport < ApplicationRecord
     when 'MLB', 'NPB'
       {
         batting: %w(at_bats hits home_runs rbis runs stolen_bases doubles triples walks strikeouts),
-        pitching: %w(innings_pitched hits_allowed runs_allowed earned_runs walks_allowed strikeouts wins losses saves),
+        pitching: %w(innings_pitched hits_allowed runs_allowed earned_runs walks_allowed strikeouts wins losses saves era whip),
       }
     when 'NBA'
       {
