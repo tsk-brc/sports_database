@@ -1,0 +1,49 @@
+# ブランチ保護ルールの設定
+
+このドキュメントでは、プルリクエストでRuboCopとRSpecの両方が成功した場合のみマージできるようにするためのブランチ保護ルールの設定方法を説明します。
+
+## 設定手順
+
+### 1. GitHubリポジトリの設定ページにアクセス
+
+1. GitHubでリポジトリを開く
+2. `Settings` タブをクリック
+3. 左サイドバーから `Branches` をクリック
+
+### 2. ブランチ保護ルールを追加
+
+1. `Add rule` ボタンをクリック
+2. `Branch name pattern` に `develop` と `master` を設定
+3. 以下の設定を有効にする：
+
+#### 必須のステータスチェック
+- `Require status checks to pass before merging` をチェック
+- `Require branches to be up to date before merging` をチェック
+- 以下のステータスチェックを追加：
+  - `rubocop` (RuboCopジョブ)
+  - `test` (RSpecテストジョブ)
+
+#### その他の推奨設定
+- `Require pull request reviews before merging` をチェック
+- `Require review from code owners` をチェック（コードオーナーが設定されている場合）
+- `Dismiss stale PR approvals when new commits are pushed` をチェック
+- `Restrict pushes that create files` をチェック
+
+### 3. 設定を保存
+
+1. `Create` ボタンをクリックして設定を保存
+
+## 動作確認
+
+設定後、以下の手順で動作を確認できます：
+
+1. 新しいブランチを作成
+2. コードを変更してプルリクエストを作成
+3. CIワークフローが実行されることを確認
+4. RuboCopとRSpecの両方が成功するまでマージボタンが無効化されることを確認
+
+## 注意事項
+
+- ブランチ保護ルールは、設定したブランチ（`develop`、`master`）にのみ適用されます
+- 管理者権限を持つユーザーのみがブランチ保護ルールをバイパスできます
+- プルリクエストのマージは、すべての必須ステータスチェックが成功するまでブロックされます 

@@ -1,4 +1,4 @@
-name: RSpec Tests
+name: CI
 
 on:
   pull_request:
@@ -7,8 +7,31 @@ on:
     branches: [ develop, master ]
 
 jobs:
+  rubocop:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.2'
+        bundler-cache: true
+    
+    - name: Install dependencies
+      run: |
+        cd backend
+        bundle install
+    
+    - name: Run RuboCop
+      run: |
+        cd backend
+        bundle exec rubocop --parallel --format github
+
   test:
     runs-on: ubuntu-latest
+    needs: rubocop
     
     services:
       mysql:
