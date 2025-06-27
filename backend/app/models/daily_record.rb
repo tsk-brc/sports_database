@@ -5,6 +5,7 @@ class DailyRecord < ApplicationRecord
 
   validates :game_date, presence: true
   validates :stats, presence: true
+  validates :player_id, uniqueness: { scope: [ :team_id, :sport_id, :game_date ] }
   validate :player_must_be_on_team_at_game_date
   validate :stats_must_match_sport
 
@@ -12,7 +13,21 @@ class DailyRecord < ApplicationRecord
   scope :by_player, ->(player_id) { where(player_id: player_id) }
   scope :by_team, ->(team_id) { where(team_id: team_id) }
   scope :by_sport, ->(sport_id) { where(sport_id: sport_id) }
-  scope :recent, -> { order(game_date: :desc) }
+  scope :recent, -> { where(game_date: 7.days.ago..).order(game_date: :desc) }
+  scope :by_date, ->(date) { where(game_date: date) }
+
+  # 統計値の取得
+  def stat_value(key)
+    stats[key.to_s]
+  end
+
+  def has_stat?(key)
+    stats.key?(key.to_s)
+  end
+
+  def stat_keys
+    stats.keys
+  end
 
   # 競技ごとの統計アクセサ
   def batting_stats
@@ -49,6 +64,8 @@ class DailyRecord < ApplicationRecord
     sport.calculate_stats(stats, stat_type)
   end
 
+  before_save :convert_date_string
+
   private
 
   def player_must_be_on_team_at_game_date
@@ -67,5 +84,9 @@ class DailyRecord < ApplicationRecord
     invalid_fields = stats.keys - valid_fields
 
     errors.add(:stats, "競技 #{sport.name} では以下のフィールドは無効です: #{invalid_fields.join(', ')}") if invalid_fields.any?
+  end
+
+  def convert_date_string
+    self.game_date = game_date.to_date if game_date.is_a?(String)
   end
 end

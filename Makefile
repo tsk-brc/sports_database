@@ -1,4 +1,4 @@
-.PHONY: help setup start stop restart logs clean reset seed migrate rubocop rubocop-fix
+.PHONY: help setup start stop restart logs clean reset seed migrate rubocop rubocop-fix test test-prepare
 
 # デフォルトターゲット
 help:
@@ -15,21 +15,23 @@ help:
 	@echo "migrate  - Run database migrations only"
 	@echo "rubocop  - Run RuboCop code analysis"
 	@echo "rubocop-fix - Run RuboCop with autocorrect"
+	@echo "test     - Run RSpec tests"
+	@echo "test-prepare - Prepare test database"
 
 # 初期セットアップ
 setup:
 	@echo "🚀 Setting up Sports Database..."
-	docker-compose build
-	docker-compose up -d
+	docker compose build
+	docker compose up -d
 	@echo "⏳ Waiting for database to be ready..."
 	@sleep 15
 	@echo "🔍 Checking database status..."
-	@if docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:version" 2>/dev/null; then \
+	@if docker compose exec -T backend bash -c "cd backend && bundle exec rails db:version" 2>/dev/null; then \
 		echo "⚠️  Database already exists. Running migrations only..."; \
-		docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:migrate"; \
+		docker compose exec -T backend bash -c "cd backend && bundle exec rails db:migrate"; \
 	else \
 		echo "ℹ️  Database does not exist. Running initial setup..."; \
-		docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:create db:migrate db:seed"; \
+		docker compose exec -T backend bash -c "cd backend && bundle exec rails db:create db:migrate db:seed"; \
 	fi
 	@echo "✅ Setup completed! Access:"
 	@echo "   Backend: http://localhost:3000"
@@ -38,26 +40,26 @@ setup:
 # サービス開始（データベース操作なし）
 start:
 	@echo "▶️  Starting services..."
-	docker-compose up -d
+	docker compose up -d
 
 # サービス停止
 stop:
 	@echo "⏹️  Stopping services..."
-	docker-compose down
+	docker compose down
 
 # サービス再起動
 restart:
 	@echo "🔄 Restarting services..."
-	docker-compose restart
+	docker compose restart
 
 # ログ表示
 logs:
-	docker-compose logs -f
+	docker compose logs -f
 
 # クリーンアップ
 clean:
 	@echo "🧹 Cleaning up..."
-	docker-compose down -v --remove-orphans
+	docker compose down -v --remove-orphans
 
 # リセット（クリーンアップ + セットアップ）
 reset: clean setup
@@ -65,22 +67,31 @@ reset: clean setup
 # シードのみ実行
 seed:
 	@echo "🌱 Running database seeds..."
-	docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:seed"
+	docker compose exec -T backend bash -c "cd backend && bundle exec rails db:seed"
 
 # マイグレーションのみ実行
 migrate:
 	@echo "📊 Running database migrations..."
-	docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:migrate"
+	docker compose exec -T backend bash -c "cd backend && bundle exec rails db:migrate"
 
 # データベースリセット（シード再実行）
 db-reset:
 	@echo "🔄 Resetting database..."
-	docker-compose exec -T backend bash -c "cd backend && bundle exec rails db:drop db:create db:migrate db:seed"
+	docker compose exec -T backend bash -c "cd backend && bundle exec rails db:drop db:create db:migrate db:seed"
 
 # RuboCop code analysis
 rubocop:
-	docker-compose exec backend bash -c "cd backend && bundle exec rubocop"
+	docker compose exec backend bash -c "cd backend && bundle exec rubocop"
 
 # RuboCop with autocorrect
 rubocop-fix:
-	docker-compose exec backend bash -c "cd backend && bundle exec rubocop --autocorrect-all" 
+	docker compose exec backend bash -c "cd backend && bundle exec rubocop --autocorrect-all"
+
+# RSpec tests
+test:
+	docker compose exec backend bash -c "cd backend && bundle exec rspec"
+
+# Prepare test database
+test-prepare:
+	docker compose exec backend bash -c "cd backend && bundle exec rails db:create RAILS_ENV=test"
+	docker compose exec backend bash -c "cd backend && bundle exec rails db:schema:load RAILS_ENV=test" 

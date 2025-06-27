@@ -64,6 +64,9 @@ group :development, :test do
   gem 'rubocop-rails', require: false
   gem 'rubocop-rspec', require: false
   gem 'rubocop-performance', require: false
+
+  # Shoulda Matchers: テストヘルパー
+  gem 'shoulda-matchers'
 end
 
 group :development do
