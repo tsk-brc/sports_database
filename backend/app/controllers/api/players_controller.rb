@@ -3,9 +3,9 @@ class Api::PlayersController < ApplicationController
     player = Player.includes(:sport, :teams, :player_teams, :yearly_records, :daily_records)
                    .find(params[:id])
 
-    player_data = player.as_json(include: [:sport])
+    player_data = player.as_json(include: [ :sport ])
     player_data['current_team'] = player.current_team&.as_json
-    player_data['related_players'] = player.related_players.as_json(include: [:sport])
+    player_data['related_players'] = player.related_players.as_json(include: [ :sport ])
     player_data['cross_sport_career_stats'] = player.cross_sport_career_stats
 
     render json: player_data
@@ -17,7 +17,7 @@ class Api::PlayersController < ApplicationController
                    .order(:name)
 
     players_data = players.map do |player|
-      player_data = player.as_json(include: [:sport])
+      player_data = player.as_json(include: [ :sport ])
       player_data['current_team'] = player.current_team&.as_json
       player_data['cross_sport_career_stats'] = player.cross_sport_career_stats
       player_data
@@ -25,4 +25,4 @@ class Api::PlayersController < ApplicationController
 
     render json: players_data
   end
-end 
+end
