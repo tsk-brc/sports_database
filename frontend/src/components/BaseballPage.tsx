@@ -1,32 +1,48 @@
 import React, { useState, useEffect } from 'react';
 import Select from 'react-select';
 import { baseballApi } from '../services/api';
-import type { BaseballPlayerData, Player } from '../types';
+import type { BaseballPlayerData, Player, YearlyRecord } from '../types';
 import './BaseballPage.css';
 
 // 集計用関数
-const sumStats = (records: any[], keys: string[]) => {
-  const result: Record<string, number> = {};
+type StatValue = number | string | undefined;
+const sumStats = (
+  records: { stats: Record<string, StatValue> }[],
+  keys: string[]
+): Record<string, StatValue> => {
+  const result: Record<string, StatValue> = {};
   keys.forEach((key) => {
     result[key] = records.reduce((sum, rec) => sum + (Number(rec.stats[key]) || 0), 0);
   });
   return result;
 };
 
-const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodTypeProp }) => {
+const BaseballPage: React.FC = (): React.JSX.Element => {
   const [data, setData] = useState<BaseballPlayerData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedLeague, setSelectedLeague] = useState<'all' | 'MLB' | 'NPB'>('all');
+  const [selectedLeague, setSelectedLeague] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortKey, setSortKey] = useState<'name' | 'home_runs' | 'era'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-  const [periodType, setPeriodType] = useState<'all' | 'annual'>(periodTypeProp ?? 'annual');
+  const [periodType, setPeriodType] = useState<'all' | 'annual'>('annual');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    if (periodTypeProp) setPeriodType(periodTypeProp);
-  }, [periodTypeProp]);
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const baseballData = await baseballApi.getBaseballData();
+        setData(baseballData);
+      } catch (err) {
+        setError('データの取得に失敗しました');
+        console.error('Error fetching baseball data:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   // プルダウン用オプション
   const leagueOptions = [
@@ -48,24 +64,11 @@ const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodT
     { value: 'all', label: '全期間合算' },
   ];
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const baseballData = await baseballApi.getBaseballData();
-        setData(baseballData);
-      } catch (err) {
-        setError('データの取得に失敗しました');
-        console.error('Error fetching baseball data:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
-
   // 年度ごと or 全期間で表示するデータを作成
-  let displayList: any[] = [];
+  let displayList:
+    | { player: Player; record: YearlyRecord }[]
+    | { player: Player; sum: Record<string, StatValue>; era: number; records: YearlyRecord[] }[] =
+    [];
   if (data) {
     if (periodType === 'annual') {
       // 年度ごと: 各年度ごとにカードを作成
@@ -93,7 +96,7 @@ const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodT
           return { player, record };
         });
       // ソート
-      displayList.sort((a: any, b: any) => {
+      displayList.sort((a, b) => {
         if (sortKey === 'name') {
           return a.player.name.localeCompare(b.player.name) * (sortOrder === 'asc' ? 1 : -1);
         } else {
@@ -111,9 +114,10 @@ const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodT
           // 合算値でフィルタ
           const records = data.yearly_records.filter((r) => r.player_id === player.id);
           const sum = sumStats(records, ['home_runs', 'era', 'at_bats', 'innings_pitched']);
-          if (sortKey === 'era' && (!sum['innings_pitched'] || sum['innings_pitched'] < 1))
+          if (sortKey === 'era' && (!sum['innings_pitched'] || Number(sum['innings_pitched']) < 1))
             return false;
-          if (sortKey === 'home_runs' && (!sum['at_bats'] || sum['at_bats'] < 1)) return false;
+          if (sortKey === 'home_runs' && (!sum['at_bats'] || Number(sum['at_bats']) < 1))
+            return false;
           return true;
         })
         .map((player) => {
@@ -123,14 +127,14 @@ const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodT
           let era = 9999;
           if (
             sum['innings_pitched'] &&
-            sum['innings_pitched'] > 0 &&
+            Number(sum['innings_pitched']) > 0 &&
             sum['earned_runs'] !== undefined
           ) {
             const totalER = records.reduce(
               (acc, r) => acc + (Number(r.stats['earned_runs']) || 0),
               0
             );
-            era = Number(((totalER * 9) / sum['innings_pitched']).toFixed(2));
+            era = Number(((totalER * 9) / Number(sum['innings_pitched'])).toFixed(2));
           }
           return {
             player,
@@ -140,7 +144,7 @@ const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodT
           };
         });
       // ソート
-      displayList.sort((a: any, b: any) => {
+      displayList.sort((a, b) => {
         if (sortKey === 'name') {
           return a.player.name.localeCompare(b.player.name) * (sortOrder === 'asc' ? 1 : -1);
         } else if (sortKey === 'era') {
@@ -180,7 +184,7 @@ const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodT
     return labels[stat] || stat;
   };
 
-  const renderStats = (stats: Record<string, any>) => {
+  const renderStats = (stats: Record<string, StatValue>) => {
     const battingStats = [
       'at_bats',
       'hits',
@@ -238,7 +242,7 @@ const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodT
   };
 
   // 年度ごとモードのカード
-  const renderAnnualCard = (item: any, idx: number) => {
+  const renderAnnualCard = (item: { player: Player; record: YearlyRecord }) => {
     const { player, record } = item;
     const identifier = `${player.player_identifier || player.id}_${record.year}`;
     const isCrossLeague = false; // 年度ごと表示では不要
@@ -297,7 +301,12 @@ const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodT
   };
 
   // 全期間モードのカード
-  const renderAllCard = (item: any, idx: number) => {
+  const renderAllCard = (item: {
+    player: Player;
+    sum: Record<string, StatValue>;
+    era: number;
+    records: YearlyRecord[];
+  }) => {
     const { player, sum, era, records } = item;
     const identifier = player.player_identifier || `single_${player.id}`;
     const isCrossLeague = false;
@@ -376,7 +385,7 @@ const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodT
           {isExpanded && (
             <div className="yearly-records-list">
               {Array.isArray(records) &&
-                records.map((rec: any) => (
+                records.map((rec: YearlyRecord) => (
                   <div key={rec.year} className="yearly-record">
                     <h5>{rec.year}年</h5>
                     {renderStats(rec.stats)}
@@ -412,9 +421,7 @@ const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodT
               inputId="league-filter"
               options={leagueOptions}
               value={leagueOptions.find((opt) => opt.value === selectedLeague)}
-              onChange={(opt) =>
-                setSelectedLeague(opt ? (opt.value as 'all' | 'MLB' | 'NPB') : 'all')
-              }
+              onChange={(opt) => setSelectedLeague(opt ? (opt.value as string) : 'all')}
               isSearchable={false}
               styles={{ menu: (base) => ({ ...base, zIndex: 20 }) }}
             />
@@ -482,8 +489,15 @@ const BaseballPage: React.FC<{ periodTypeProp?: 'all' | 'annual' }> = ({ periodT
       </div>
       <div className="players-grid">
         {periodType === 'annual'
-          ? displayList.map(renderAnnualCard)
-          : displayList.map(renderAllCard)}
+          ? (displayList as { player: Player; record: YearlyRecord }[]).map(renderAnnualCard)
+          : (
+              displayList as {
+                player: Player;
+                sum: Record<string, StatValue>;
+                era: number;
+                records: YearlyRecord[];
+              }[]
+            ).map(renderAllCard)}
       </div>
       {displayList.length === 0 && (
         <div className="no-results">条件に一致する選手が見つかりませんでした。</div>

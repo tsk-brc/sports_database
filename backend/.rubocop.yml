@@ -453,3 +453,6 @@ RSpec/VoidExpect:
 
 RSpec/Yield:
   Enabled: true
+
+Layout/TrailingEmptyLines:
+  Enabled: true

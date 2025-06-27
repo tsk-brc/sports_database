@@ -39,7 +39,7 @@ export interface Player {
   sport?: Sport;
   current_team?: Team;
   related_players?: Player[];
-  cross_sport_career_stats?: Record<string, any>;
+  cross_sport_career_stats?: Record<string, number | string | undefined>;
 }
 
 export interface PlayerTeam {
@@ -58,7 +58,7 @@ export interface YearlyRecord {
   sport_id: number;
   year: number;
   games_played: number | null;
-  stats: Record<string, any>;
+  stats: Record<string, number | string | undefined>;
   notes: string | null;
 }
 
@@ -68,7 +68,7 @@ export interface DailyRecord {
   team_id: number;
   sport_id: number;
   game_date: string;
-  stats: Record<string, any>;
+  stats: Record<string, number | string | undefined>;
   notes: string | null;
 }
 

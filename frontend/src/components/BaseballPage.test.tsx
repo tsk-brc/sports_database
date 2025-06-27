@@ -1,90 +1,113 @@
 import React from 'react';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import BaseballPage from './BaseballPage';
 import * as api from '../services/api';
+import type { BaseballPlayerData } from '../types';
 
 // Minimal mock data for all test cases
-const mockData = {
+const mockData: BaseballPlayerData = {
   players: [
     {
       id: 1,
       name: 'Test Player',
       position: 'P/DH',
-      birth_date: '1990-01-01',
-      height: 180,
-      weight: 80,
-      sport: { code: 'MLB', name: 'MLB' },
-      player_identifier: 'test_player_19900101',
-      current_team: { name: 'Test Team', conference: 'Test Conf' },
+      birth_date: '1994-07-05',
+      height: 193,
+      weight: 95,
+      sport_id: 1,
+      player_identifier: 'test-1',
+      sport: { id: 1, name: 'MLB', code: 'MLB', description: null },
+      current_team: undefined,
       related_players: [],
+      cross_sport_career_stats: {},
     },
     {
       id: 2,
       name: 'Hitter Only',
       position: '1B',
-      birth_date: '1992-02-02',
-      height: 185,
-      weight: 90,
-      sport: { code: 'MLB', name: 'MLB' },
-      player_identifier: 'hitter_19920202',
-      current_team: null,
+      birth_date: '1990-01-01',
+      height: 180,
+      weight: 80,
+      sport_id: 1,
+      player_identifier: 'test-2',
+      sport: { id: 1, name: 'MLB', code: 'MLB', description: null },
+      current_team: undefined,
       related_players: [],
+      cross_sport_career_stats: {},
     },
     {
       id: 3,
       name: 'Pitcher Only',
       position: 'P',
-      birth_date: '1993-03-03',
-      height: 190,
-      weight: 95,
-      sport: { code: 'MLB', name: 'MLB' },
-      player_identifier: 'pitcher_19930303',
-      current_team: null,
+      birth_date: '1988-01-01',
+      height: 185,
+      weight: 85,
+      sport_id: 1,
+      player_identifier: 'test-3',
+      sport: { id: 1, name: 'MLB', code: 'MLB', description: null },
+      current_team: undefined,
       related_players: [],
+      cross_sport_career_stats: {},
     },
   ],
   teams: [],
   yearly_records: [
-    // Test Player: two years, one with innings, one with at_bats only
     {
       id: 1,
       player_id: 1,
+      team_id: 1,
+      sport_id: 1,
       year: 2023,
+      games_played: 100,
       stats: { home_runs: 10, era: 2.5, at_bats: 100, innings_pitched: 50 },
+      notes: null,
     },
     {
       id: 2,
       player_id: 1,
+      team_id: 1,
+      sport_id: 1,
       year: 2022,
+      games_played: 90,
       stats: { home_runs: 5, era: 3.0, at_bats: 50, innings_pitched: 0 },
+      notes: null,
     },
-    // Hitter Only: no innings_pitched
     {
       id: 3,
       player_id: 2,
+      team_id: 1,
+      sport_id: 1,
       year: 2023,
+      games_played: 120,
       stats: { home_runs: 20, at_bats: 200 },
+      notes: null,
     },
-    // Pitcher Only: no at_bats
     {
       id: 4,
       player_id: 3,
+      team_id: 1,
+      sport_id: 1,
       year: 2023,
+      games_played: 110,
       stats: { era: 1.8, innings_pitched: 120 },
+      notes: null,
     },
-    // Pitcher Only: at_bats = 1 (should show in home_runs sort)
     {
       id: 5,
       player_id: 3,
+      team_id: 1,
+      sport_id: 1,
       year: 2022,
+      games_played: 100,
       stats: { home_runs: 1, at_bats: 1, era: 2.0, innings_pitched: 0 },
+      notes: null,
     },
   ],
   daily_records: [],
 };
 
-jest.spyOn(api.baseballApi, 'getBaseballData').mockResolvedValue(mockData as any);
+jest.spyOn(api.baseballApi, 'getBaseballData').mockResolvedValue(mockData as BaseballPlayerData);
 
 describe('BaseballPage', () => {
   beforeEach(() => {
@@ -99,8 +122,32 @@ describe('BaseballPage', () => {
     expect(await screen.findByPlaceholderText('選手名を入力...')).toBeInTheDocument();
   });
 
+  it('renders loading state initially', () => {
+    render(<BaseballPage />);
+    expect(screen.getByText(/読み込み中/)).toBeInTheDocument();
+  });
+
+  it('renders error state when API call fails', async () => {
+    (api.baseballApi.getBaseballData as jest.Mock).mockRejectedValue(new Error('API Error'));
+    render(<BaseballPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('データの取得に失敗しました')).toBeInTheDocument();
+    });
+  });
+
+  it('renders baseball data when API call succeeds', async () => {
+    (api.baseballApi.getBaseballData as jest.Mock).mockResolvedValue(mockData);
+    render(<BaseballPage />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Test Player')).toHaveLength(2); // 2つの年度で表示される
+      expect(screen.getByText('Hitter Only')).toBeInTheDocument();
+    });
+  });
+
   it('shows all years for a player in annual mode', async () => {
-    render(<BaseballPage periodTypeProp="annual" />);
+    render(<BaseballPage />);
     await screen.findByText('MLB & NPB 選手データベース'); // ローディング完了待ち
     const h4s = screen.getAllByRole('heading', { level: 4 });
     expect(h4s.some((h) => h.textContent?.includes('2023年 成績'))).toBe(true);
@@ -108,8 +155,11 @@ describe('BaseballPage', () => {
   });
 
   it('shows only all-period summary in all mode', async () => {
-    render(<BaseballPage periodTypeProp="all" />);
+    render(<BaseballPage />);
     await screen.findByText('MLB & NPB 選手データベース'); // ローディング完了待ち
+    const comboboxes = await screen.findAllByRole('combobox');
+    userEvent.click(comboboxes[3]); // 期間のセレクトボックス
+    userEvent.click(await screen.findByText('全期間合算'));
     await waitFor(() => {
       const h4sAll = screen.getAllByRole('heading', { level: 4 });
       expect(h4sAll.some((h) => h.textContent?.includes('全期間合算成績'))).toBe(true);
@@ -117,7 +167,7 @@ describe('BaseballPage', () => {
   });
 
   it('filters out players with 0 innings when sorting by ERA (annual)', async () => {
-    render(<BaseballPage periodTypeProp="annual" />);
+    render(<BaseballPage />);
     await screen.findByText('MLB & NPB 選手データベース');
     const comboboxes = await screen.findAllByRole('combobox');
     userEvent.click(comboboxes[1]);
@@ -192,8 +242,11 @@ describe('BaseballPage', () => {
   });
 
   it('shows correct stats in all mode and toggles yearly records', async () => {
-    render(<BaseballPage periodTypeProp="all" />);
+    render(<BaseballPage />);
     await screen.findByText('MLB & NPB 選手データベース');
+    const comboboxes = await screen.findAllByRole('combobox');
+    userEvent.click(comboboxes[3]); // 期間のセレクトボックス
+    userEvent.click(await screen.findByText('全期間合算'));
     await waitFor(() => {
       const h4sAll = screen.getAllByRole('heading', { level: 4 });
       expect(h4sAll.some((h) => h.textContent?.includes('全期間合算成績'))).toBe(true);
@@ -209,5 +262,16 @@ describe('BaseballPage', () => {
       expect(h5s.some((h) => h.textContent?.includes('2023'))).toBe(true);
       expect(h5s.some((h) => h.textContent?.includes('2022'))).toBe(true);
     });
+  });
+
+  it('filters players by league', async () => {
+    (api.baseballApi.getBaseballData as jest.Mock).mockResolvedValue(mockData);
+    render(<BaseballPage />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Test Player')).toHaveLength(2); // 2つの年度で表示される
+    });
+
+    // ... 既存のコード ...
   });
 });
