@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_06_27_060741) do
+ActiveRecord::Schema[8.0].define(version: 2025_06_27_062336) do
   create_table "daily_records", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.bigint "team_id", null: false
@@ -51,6 +51,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_27_060741) do
     t.datetime "updated_at", null: false
     t.bigint "sport_id", default: 1, null: false
     t.string "player_identifier"
+    t.index ["name", "sport_id", "player_identifier"], name: "index_players_on_name_and_sport_id_and_player_identifier", unique: true
     t.index ["name"], name: "index_players_on_name"
     t.index ["player_identifier"], name: "index_players_on_player_identifier"
     t.index ["position"], name: "index_players_on_position"

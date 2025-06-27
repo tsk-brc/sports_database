@@ -8,7 +8,7 @@ class Player < ApplicationRecord
 
   # バリデーション
   validates :name, presence: true
-  validates :name, uniqueness: { scope: [:sport_id, :player_identifier] }
+  validates :name, uniqueness: { scope: [ :sport_id, :player_identifier ] }
   validates :birth_date, presence: true
   validates :position, presence: true
   validates :height, numericality: { greater_than: 0 }, allow_nil: true
@@ -75,7 +75,7 @@ class Player < ApplicationRecord
     return {} unless player_identifier
     related_players = Player.where(player_identifier: player_identifier)
     stats = {}
-    
+
     related_players.each do |player|
       player.yearly_records.each do |record|
         year = record.year
@@ -83,7 +83,7 @@ class Player < ApplicationRecord
         stats[year][player.sport.name] = record.stats
       end
     end
-    
+
     stats
   end
 
