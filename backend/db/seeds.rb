@@ -8,32 +8,26 @@
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
 
-# 競技データの作成
+# frozen_string_literal: true
+
+# スポーツデータの作成
 puts "Creating sports..."
 
-mlb = Sport.create!(
-  name: 'Major League Baseball',
-  code: 'MLB',
-  description: 'アメリカのプロ野球リーグ'
-)
+sports_data = [
+  { name: 'Major League Baseball', code: 'MLB', description: 'Professional baseball league in North America' },
+  { name: 'National Basketball Association', code: 'NBA', description: 'Professional basketball league in North America' },
+  { name: 'National Football League', code: 'NFL', description: 'Professional football league in North America' },
+  { name: 'Nippon Professional Baseball', code: 'NPB', description: 'Professional baseball league in Japan' }
+]
 
-npb = Sport.create!(
-  name: 'Nippon Professional Baseball',
-  code: 'NPB',
-  description: '日本のプロ野球リーグ'
-)
+sports_data.each do |sport_data|
+  Sport.create!(sport_data)
+end
 
-nba = Sport.create!(
-  name: 'National Basketball Association',
-  code: 'NBA',
-  description: 'アメリカのプロバスケットボールリーグ'
-)
-
-nfl = Sport.create!(
-  name: 'National Football League',
-  code: 'NFL',
-  description: 'アメリカのプロフットボールリーグ'
-)
+mlb = Sport.find_by(code: 'MLB')
+nba = Sport.find_by(code: 'NBA')
+nfl = Sport.find_by(code: 'NFL')
+npb = Sport.find_by(code: 'NPB')
 
 puts "Created sports: #{Sport.pluck(:name).join(', ')}"
 
@@ -41,47 +35,47 @@ puts "Created sports: #{Sport.pluck(:name).join(', ')}"
 puts "Creating MLB teams..."
 
 mlb_teams = [
-  # American League East
-  { name: 'New York Yankees', conference: 'American League', division: 'East' },
-  { name: 'Boston Red Sox', conference: 'American League', division: 'East' },
-  { name: 'Toronto Blue Jays', conference: 'American League', division: 'East' },
-  { name: 'Tampa Bay Rays', conference: 'American League', division: 'East' },
-  { name: 'Baltimore Orioles', conference: 'American League', division: 'East' },
+  # American League - East
+  { name: 'New York Yankees', league: 'American League', city: 'New York', conference: 'American League', division: 'East' },
+  { name: 'Boston Red Sox', league: 'American League', city: 'Boston', conference: 'American League', division: 'East' },
+  { name: 'Toronto Blue Jays', league: 'American League', city: 'Toronto', conference: 'American League', division: 'East' },
+  { name: 'Tampa Bay Rays', league: 'American League', city: 'Tampa Bay', conference: 'American League', division: 'East' },
+  { name: 'Baltimore Orioles', league: 'American League', city: 'Baltimore', conference: 'American League', division: 'East' },
   
-  # American League Central
-  { name: 'Cleveland Guardians', conference: 'American League', division: 'Central' },
-  { name: 'Minnesota Twins', conference: 'American League', division: 'Central' },
-  { name: 'Chicago White Sox', conference: 'American League', division: 'Central' },
-  { name: 'Detroit Tigers', conference: 'American League', division: 'Central' },
-  { name: 'Kansas City Royals', conference: 'American League', division: 'Central' },
+  # American League - Central
+  { name: 'Cleveland Guardians', league: 'American League', city: 'Cleveland', conference: 'American League', division: 'Central' },
+  { name: 'Minnesota Twins', league: 'American League', city: 'Minneapolis', conference: 'American League', division: 'Central' },
+  { name: 'Chicago White Sox', league: 'American League', city: 'Chicago', conference: 'American League', division: 'Central' },
+  { name: 'Detroit Tigers', league: 'American League', city: 'Detroit', conference: 'American League', division: 'Central' },
+  { name: 'Kansas City Royals', league: 'American League', city: 'Kansas City', conference: 'American League', division: 'Central' },
   
-  # American League West
-  { name: 'Houston Astros', conference: 'American League', division: 'West' },
-  { name: 'Texas Rangers', conference: 'American League', division: 'West' },
-  { name: 'Seattle Mariners', conference: 'American League', division: 'West' },
-  { name: 'Los Angeles Angels', conference: 'American League', division: 'West' },
-  { name: 'Oakland Athletics', conference: 'American League', division: 'West' },
+  # American League - West
+  { name: 'Houston Astros', league: 'American League', city: 'Houston', conference: 'American League', division: 'West' },
+  { name: 'Texas Rangers', league: 'American League', city: 'Arlington', conference: 'American League', division: 'West' },
+  { name: 'Seattle Mariners', league: 'American League', city: 'Seattle', conference: 'American League', division: 'West' },
+  { name: 'Los Angeles Angels', league: 'American League', city: 'Anaheim', conference: 'American League', division: 'West' },
+  { name: 'Oakland Athletics', league: 'American League', city: 'Oakland', conference: 'American League', division: 'West' },
   
-  # National League East
-  { name: 'Atlanta Braves', conference: 'National League', division: 'East' },
-  { name: 'Philadelphia Phillies', conference: 'National League', division: 'East' },
-  { name: 'New York Mets', conference: 'National League', division: 'East' },
-  { name: 'Miami Marlins', conference: 'National League', division: 'East' },
-  { name: 'Washington Nationals', conference: 'National League', division: 'East' },
+  # National League - East
+  { name: 'Atlanta Braves', league: 'National League', city: 'Atlanta', conference: 'National League', division: 'East' },
+  { name: 'New York Mets', league: 'National League', city: 'New York', conference: 'National League', division: 'East' },
+  { name: 'Philadelphia Phillies', league: 'National League', city: 'Philadelphia', conference: 'National League', division: 'East' },
+  { name: 'Washington Nationals', league: 'National League', city: 'Washington', conference: 'National League', division: 'East' },
+  { name: 'Miami Marlins', league: 'National League', city: 'Miami', conference: 'National League', division: 'East' },
   
-  # National League Central
-  { name: 'Milwaukee Brewers', conference: 'National League', division: 'Central' },
-  { name: 'Chicago Cubs', conference: 'National League', division: 'Central' },
-  { name: 'Cincinnati Reds', conference: 'National League', division: 'Central' },
-  { name: 'Pittsburgh Pirates', conference: 'National League', division: 'Central' },
-  { name: 'St. Louis Cardinals', conference: 'National League', division: 'Central' },
+  # National League - Central
+  { name: 'Milwaukee Brewers', league: 'National League', city: 'Milwaukee', conference: 'National League', division: 'Central' },
+  { name: 'Chicago Cubs', league: 'National League', city: 'Chicago', conference: 'National League', division: 'Central' },
+  { name: 'Cincinnati Reds', league: 'National League', city: 'Cincinnati', conference: 'National League', division: 'Central' },
+  { name: 'Pittsburgh Pirates', league: 'National League', city: 'Pittsburgh', conference: 'National League', division: 'Central' },
+  { name: 'St. Louis Cardinals', league: 'National League', city: 'St. Louis', conference: 'National League', division: 'Central' },
   
-  # National League West
-  { name: 'Los Angeles Dodgers', conference: 'National League', division: 'West' },
-  { name: 'San Francisco Giants', conference: 'National League', division: 'West' },
-  { name: 'San Diego Padres', conference: 'National League', division: 'West' },
-  { name: 'Arizona Diamondbacks', conference: 'National League', division: 'West' },
-  { name: 'Colorado Rockies', conference: 'National League', division: 'West' }
+  # National League - West
+  { name: 'Los Angeles Dodgers', league: 'National League', city: 'Los Angeles', conference: 'National League', division: 'West' },
+  { name: 'San Francisco Giants', league: 'National League', city: 'San Francisco', conference: 'National League', division: 'West' },
+  { name: 'San Diego Padres', league: 'National League', city: 'San Diego', conference: 'National League', division: 'West' },
+  { name: 'Arizona Diamondbacks', league: 'National League', city: 'Phoenix', conference: 'National League', division: 'West' },
+  { name: 'Colorado Rockies', league: 'National League', city: 'Denver', conference: 'National League', division: 'West' }
 ]
 
 mlb_teams.each do |team_data|
@@ -93,20 +87,20 @@ puts "Creating NPB teams..."
 
 npb_teams = [
   # Central League
-  { name: 'Yomiuri Giants', conference: 'Central League', division: 'Central' },
-  { name: 'Hanshin Tigers', conference: 'Central League', division: 'Central' },
-  { name: 'Chunichi Dragons', conference: 'Central League', division: 'Central' },
-  { name: 'Hiroshima Toyo Carp', conference: 'Central League', division: 'Central' },
-  { name: 'Yokohama DeNA BayStars', conference: 'Central League', division: 'Central' },
-  { name: 'Tokyo Yakult Swallows', conference: 'Central League', division: 'Central' },
+  { name: 'Yomiuri Giants', league: 'Central League', city: 'Tokyo', conference: 'Central League', division: 'Central' },
+  { name: 'Hanshin Tigers', league: 'Central League', city: 'Osaka', conference: 'Central League', division: 'Central' },
+  { name: 'Chunichi Dragons', league: 'Central League', city: 'Nagoya', conference: 'Central League', division: 'Central' },
+  { name: 'Hiroshima Toyo Carp', league: 'Central League', city: 'Hiroshima', conference: 'Central League', division: 'Central' },
+  { name: 'Yokohama DeNA BayStars', league: 'Central League', city: 'Yokohama', conference: 'Central League', division: 'Central' },
+  { name: 'Tokyo Yakult Swallows', league: 'Central League', city: 'Tokyo', conference: 'Central League', division: 'Central' },
   
   # Pacific League
-  { name: 'Fukuoka SoftBank Hawks', conference: 'Pacific League', division: 'Pacific' },
-  { name: 'Saitama Seibu Lions', conference: 'Pacific League', division: 'Pacific' },
-  { name: 'Hokkaido Nippon-Ham Fighters', conference: 'Pacific League', division: 'Pacific' },
-  { name: 'Tohoku Rakuten Golden Eagles', conference: 'Pacific League', division: 'Pacific' },
-  { name: 'Chiba Lotte Marines', conference: 'Pacific League', division: 'Pacific' },
-  { name: 'Orix Buffaloes', conference: 'Pacific League', division: 'Pacific' }
+  { name: 'Fukuoka SoftBank Hawks', league: 'Pacific League', city: 'Fukuoka', conference: 'Pacific League', division: 'Pacific' },
+  { name: 'Saitama Seibu Lions', league: 'Pacific League', city: 'Saitama', conference: 'Pacific League', division: 'Pacific' },
+  { name: 'Hokkaido Nippon-Ham Fighters', league: 'Pacific League', city: 'Sapporo', conference: 'Pacific League', division: 'Pacific' },
+  { name: 'Tohoku Rakuten Golden Eagles', league: 'Pacific League', city: 'Sendai', conference: 'Pacific League', division: 'Pacific' },
+  { name: 'Chiba Lotte Marines', league: 'Pacific League', city: 'Chiba', conference: 'Pacific League', division: 'Pacific' },
+  { name: 'Orix Buffaloes', league: 'Pacific League', city: 'Osaka', conference: 'Pacific League', division: 'Pacific' }
 ]
 
 npb_teams.each do |team_data|
@@ -118,46 +112,46 @@ puts "Creating NBA teams..."
 
 nba_teams = [
   # Eastern Conference - Atlantic
-  { name: 'Boston Celtics', conference: 'Eastern', division: 'Atlantic' },
-  { name: 'Philadelphia 76ers', conference: 'Eastern', division: 'Atlantic' },
-  { name: 'New York Knicks', conference: 'Eastern', division: 'Atlantic' },
-  { name: 'Brooklyn Nets', conference: 'Eastern', division: 'Atlantic' },
-  { name: 'Toronto Raptors', conference: 'Eastern', division: 'Atlantic' },
+  { name: 'Boston Celtics', league: 'NBA', city: 'Boston', conference: 'Eastern', division: 'Atlantic' },
+  { name: 'Philadelphia 76ers', league: 'NBA', city: 'Philadelphia', conference: 'Eastern', division: 'Atlantic' },
+  { name: 'New York Knicks', league: 'NBA', city: 'New York', conference: 'Eastern', division: 'Atlantic' },
+  { name: 'Brooklyn Nets', league: 'NBA', city: 'Brooklyn', conference: 'Eastern', division: 'Atlantic' },
+  { name: 'Toronto Raptors', league: 'NBA', city: 'Toronto', conference: 'Eastern', division: 'Atlantic' },
   
   # Eastern Conference - Central
-  { name: 'Milwaukee Bucks', conference: 'Eastern', division: 'Central' },
-  { name: 'Cleveland Cavaliers', conference: 'Eastern', division: 'Central' },
-  { name: 'Chicago Bulls', conference: 'Eastern', division: 'Central' },
-  { name: 'Indiana Pacers', conference: 'Eastern', division: 'Central' },
-  { name: 'Detroit Pistons', conference: 'Eastern', division: 'Central' },
+  { name: 'Milwaukee Bucks', league: 'NBA', city: 'Milwaukee', conference: 'Eastern', division: 'Central' },
+  { name: 'Cleveland Cavaliers', league: 'NBA', city: 'Cleveland', conference: 'Eastern', division: 'Central' },
+  { name: 'Chicago Bulls', league: 'NBA', city: 'Chicago', conference: 'Eastern', division: 'Central' },
+  { name: 'Indiana Pacers', league: 'NBA', city: 'Indianapolis', conference: 'Eastern', division: 'Central' },
+  { name: 'Detroit Pistons', league: 'NBA', city: 'Detroit', conference: 'Eastern', division: 'Central' },
   
   # Eastern Conference - Southeast
-  { name: 'Miami Heat', conference: 'Eastern', division: 'Southeast' },
-  { name: 'Atlanta Hawks', conference: 'Eastern', division: 'Southeast' },
-  { name: 'Orlando Magic', conference: 'Eastern', division: 'Southeast' },
-  { name: 'Charlotte Hornets', conference: 'Eastern', division: 'Southeast' },
-  { name: 'Washington Wizards', conference: 'Eastern', division: 'Southeast' },
+  { name: 'Miami Heat', league: 'NBA', city: 'Miami', conference: 'Eastern', division: 'Southeast' },
+  { name: 'Atlanta Hawks', league: 'NBA', city: 'Atlanta', conference: 'Eastern', division: 'Southeast' },
+  { name: 'Orlando Magic', league: 'NBA', city: 'Orlando', conference: 'Eastern', division: 'Southeast' },
+  { name: 'Charlotte Hornets', league: 'NBA', city: 'Charlotte', conference: 'Eastern', division: 'Southeast' },
+  { name: 'Washington Wizards', league: 'NBA', city: 'Washington', conference: 'Eastern', division: 'Southeast' },
   
   # Western Conference - Northwest
-  { name: 'Denver Nuggets', conference: 'Western', division: 'Northwest' },
-  { name: 'Minnesota Timberwolves', conference: 'Western', division: 'Northwest' },
-  { name: 'Oklahoma City Thunder', conference: 'Western', division: 'Northwest' },
-  { name: 'Portland Trail Blazers', conference: 'Western', division: 'Northwest' },
-  { name: 'Utah Jazz', conference: 'Western', division: 'Northwest' },
+  { name: 'Denver Nuggets', league: 'NBA', city: 'Denver', conference: 'Western', division: 'Northwest' },
+  { name: 'Minnesota Timberwolves', league: 'NBA', city: 'Minneapolis', conference: 'Western', division: 'Northwest' },
+  { name: 'Oklahoma City Thunder', league: 'NBA', city: 'Oklahoma City', conference: 'Western', division: 'Northwest' },
+  { name: 'Portland Trail Blazers', league: 'NBA', city: 'Portland', conference: 'Western', division: 'Northwest' },
+  { name: 'Utah Jazz', league: 'NBA', city: 'Salt Lake City', conference: 'Western', division: 'Northwest' },
   
   # Western Conference - Pacific
-  { name: 'Los Angeles Lakers', conference: 'Western', division: 'Pacific' },
-  { name: 'Golden State Warriors', conference: 'Western', division: 'Pacific' },
-  { name: 'Phoenix Suns', conference: 'Western', division: 'Pacific' },
-  { name: 'Los Angeles Clippers', conference: 'Western', division: 'Pacific' },
-  { name: 'Sacramento Kings', conference: 'Western', division: 'Pacific' },
+  { name: 'Los Angeles Lakers', league: 'NBA', city: 'Los Angeles', conference: 'Western', division: 'Pacific' },
+  { name: 'Golden State Warriors', league: 'NBA', city: 'San Francisco', conference: 'Western', division: 'Pacific' },
+  { name: 'Phoenix Suns', league: 'NBA', city: 'Phoenix', conference: 'Western', division: 'Pacific' },
+  { name: 'Los Angeles Clippers', league: 'NBA', city: 'Los Angeles', conference: 'Western', division: 'Pacific' },
+  { name: 'Sacramento Kings', league: 'NBA', city: 'Sacramento', conference: 'Western', division: 'Pacific' },
   
   # Western Conference - Southwest
-  { name: 'Dallas Mavericks', conference: 'Western', division: 'Southwest' },
-  { name: 'Memphis Grizzlies', conference: 'Western', division: 'Southwest' },
-  { name: 'New Orleans Pelicans', conference: 'Western', division: 'Southwest' },
-  { name: 'Houston Rockets', conference: 'Western', division: 'Southwest' },
-  { name: 'San Antonio Spurs', conference: 'Western', division: 'Southwest' }
+  { name: 'Dallas Mavericks', league: 'NBA', city: 'Dallas', conference: 'Western', division: 'Southwest' },
+  { name: 'Memphis Grizzlies', league: 'NBA', city: 'Memphis', conference: 'Western', division: 'Southwest' },
+  { name: 'New Orleans Pelicans', league: 'NBA', city: 'New Orleans', conference: 'Western', division: 'Southwest' },
+  { name: 'Houston Rockets', league: 'NBA', city: 'Houston', conference: 'Western', division: 'Southwest' },
+  { name: 'San Antonio Spurs', league: 'NBA', city: 'San Antonio', conference: 'Western', division: 'Southwest' }
 ]
 
 nba_teams.each do |team_data|
@@ -169,52 +163,52 @@ puts "Creating NFL teams..."
 
 nfl_teams = [
   # AFC East
-  { name: 'New England Patriots', conference: 'AFC', division: 'East' },
-  { name: 'Buffalo Bills', conference: 'AFC', division: 'East' },
-  { name: 'Miami Dolphins', conference: 'AFC', division: 'East' },
-  { name: 'New York Jets', conference: 'AFC', division: 'East' },
+  { name: 'New England Patriots', league: 'NFL', city: 'Foxborough', conference: 'AFC', division: 'East' },
+  { name: 'Buffalo Bills', league: 'NFL', city: 'Buffalo', conference: 'AFC', division: 'East' },
+  { name: 'Miami Dolphins', league: 'NFL', city: 'Miami', conference: 'AFC', division: 'East' },
+  { name: 'New York Jets', league: 'NFL', city: 'East Rutherford', conference: 'AFC', division: 'East' },
   
   # AFC North
-  { name: 'Pittsburgh Steelers', conference: 'AFC', division: 'North' },
-  { name: 'Baltimore Ravens', conference: 'AFC', division: 'North' },
-  { name: 'Cleveland Browns', conference: 'AFC', division: 'North' },
-  { name: 'Cincinnati Bengals', conference: 'AFC', division: 'North' },
+  { name: 'Pittsburgh Steelers', league: 'NFL', city: 'Pittsburgh', conference: 'AFC', division: 'North' },
+  { name: 'Baltimore Ravens', league: 'NFL', city: 'Baltimore', conference: 'AFC', division: 'North' },
+  { name: 'Cleveland Browns', league: 'NFL', city: 'Cleveland', conference: 'AFC', division: 'North' },
+  { name: 'Cincinnati Bengals', league: 'NFL', city: 'Cincinnati', conference: 'AFC', division: 'North' },
   
   # AFC South
-  { name: 'Tennessee Titans', conference: 'AFC', division: 'South' },
-  { name: 'Indianapolis Colts', conference: 'AFC', division: 'South' },
-  { name: 'Jacksonville Jaguars', conference: 'AFC', division: 'South' },
-  { name: 'Houston Texans', conference: 'AFC', division: 'South' },
+  { name: 'Tennessee Titans', league: 'NFL', city: 'Nashville', conference: 'AFC', division: 'South' },
+  { name: 'Indianapolis Colts', league: 'NFL', city: 'Indianapolis', conference: 'AFC', division: 'South' },
+  { name: 'Jacksonville Jaguars', league: 'NFL', city: 'Jacksonville', conference: 'AFC', division: 'South' },
+  { name: 'Houston Texans', league: 'NFL', city: 'Houston', conference: 'AFC', division: 'South' },
   
   # AFC West
-  { name: 'Kansas City Chiefs', conference: 'AFC', division: 'West' },
-  { name: 'Las Vegas Raiders', conference: 'AFC', division: 'West' },
-  { name: 'Los Angeles Chargers', conference: 'AFC', division: 'West' },
-  { name: 'Denver Broncos', conference: 'AFC', division: 'West' },
+  { name: 'Kansas City Chiefs', league: 'NFL', city: 'Kansas City', conference: 'AFC', division: 'West' },
+  { name: 'Las Vegas Raiders', league: 'NFL', city: 'Las Vegas', conference: 'AFC', division: 'West' },
+  { name: 'Los Angeles Chargers', league: 'NFL', city: 'Los Angeles', conference: 'AFC', division: 'West' },
+  { name: 'Denver Broncos', league: 'NFL', city: 'Denver', conference: 'AFC', division: 'West' },
   
   # NFC East
-  { name: 'Dallas Cowboys', conference: 'NFC', division: 'East' },
-  { name: 'Philadelphia Eagles', conference: 'NFC', division: 'East' },
-  { name: 'New York Giants', conference: 'NFC', division: 'East' },
-  { name: 'Washington Commanders', conference: 'NFC', division: 'East' },
+  { name: 'Dallas Cowboys', league: 'NFL', city: 'Arlington', conference: 'NFC', division: 'East' },
+  { name: 'Philadelphia Eagles', league: 'NFL', city: 'Philadelphia', conference: 'NFC', division: 'East' },
+  { name: 'New York Giants', league: 'NFL', city: 'East Rutherford', conference: 'NFC', division: 'East' },
+  { name: 'Washington Commanders', league: 'NFL', city: 'Landover', conference: 'NFC', division: 'East' },
   
   # NFC North
-  { name: 'Green Bay Packers', conference: 'NFC', division: 'North' },
-  { name: 'Detroit Lions', conference: 'NFC', division: 'North' },
-  { name: 'Minnesota Vikings', conference: 'NFC', division: 'North' },
-  { name: 'Chicago Bears', conference: 'NFC', division: 'North' },
+  { name: 'Green Bay Packers', league: 'NFL', city: 'Green Bay', conference: 'NFC', division: 'North' },
+  { name: 'Detroit Lions', league: 'NFL', city: 'Detroit', conference: 'NFC', division: 'North' },
+  { name: 'Minnesota Vikings', league: 'NFL', city: 'Minneapolis', conference: 'NFC', division: 'North' },
+  { name: 'Chicago Bears', league: 'NFL', city: 'Chicago', conference: 'NFC', division: 'North' },
   
   # NFC South
-  { name: 'Tampa Bay Buccaneers', conference: 'NFC', division: 'South' },
-  { name: 'New Orleans Saints', conference: 'NFC', division: 'South' },
-  { name: 'Atlanta Falcons', conference: 'NFC', division: 'South' },
-  { name: 'Carolina Panthers', conference: 'NFC', division: 'South' },
+  { name: 'Tampa Bay Buccaneers', league: 'NFL', city: 'Tampa', conference: 'NFC', division: 'South' },
+  { name: 'New Orleans Saints', league: 'NFL', city: 'New Orleans', conference: 'NFC', division: 'South' },
+  { name: 'Atlanta Falcons', league: 'NFL', city: 'Atlanta', conference: 'NFC', division: 'South' },
+  { name: 'Carolina Panthers', league: 'NFL', city: 'Charlotte', conference: 'NFC', division: 'South' },
   
   # NFC West
-  { name: 'San Francisco 49ers', conference: 'NFC', division: 'West' },
-  { name: 'Los Angeles Rams', conference: 'NFC', division: 'West' },
-  { name: 'Seattle Seahawks', conference: 'NFC', division: 'West' },
-  { name: 'Arizona Cardinals', conference: 'NFC', division: 'West' }
+  { name: 'San Francisco 49ers', league: 'NFL', city: 'Santa Clara', conference: 'NFC', division: 'West' },
+  { name: 'Los Angeles Rams', league: 'NFL', city: 'Los Angeles', conference: 'NFC', division: 'West' },
+  { name: 'Seattle Seahawks', league: 'NFL', city: 'Seattle', conference: 'NFC', division: 'West' },
+  { name: 'Arizona Cardinals', league: 'NFL', city: 'Glendale', conference: 'NFC', division: 'West' }
 ]
 
 nfl_teams.each do |team_data|
@@ -277,220 +271,155 @@ end
 
 puts "Created players for all sports"
 
-# サンプル選手チーム関連データ
-puts "Creating sample player-team relationships..."
+# サンプルPlayerTeamデータの作成
+puts "Creating sample PlayerTeam associations..."
 
 # MLB選手のチーム所属
-mlb_player = Player.by_sport(mlb.id).first
-mlb_team = Team.by_sport(mlb.id).first
-PlayerTeam.create!(
-  player: mlb_player,
-  team: mlb_team,
-  start_date: '2023-01-01'
-)
+mlb_player = Player.find_by(name: 'Mike Trout')
+mlb_team = Team.find_by(name: 'Los Angeles Angels')
+if mlb_player && mlb_team
+  PlayerTeam.create!(
+    player: mlb_player,
+    team: mlb_team,
+    start_date: '2011-07-08',
+    end_date: nil
+  )
+end
 
 # NPB選手のチーム所属
-npb_player = Player.by_sport(npb.id).first
-npb_team = Team.by_sport(npb.id).first
-PlayerTeam.create!(
-  player: npb_player,
-  team: npb_team,
-  start_date: '2023-01-01'
-)
+npb_player = Player.find_by(name: 'Yoshinobu Yamamoto')
+npb_team = Team.find_by(name: 'Orix Buffaloes')
+if npb_player && npb_team
+  PlayerTeam.create!(
+    player: npb_player,
+    team: npb_team,
+    start_date: '2017-04-01',
+    end_date: '2023-12-31'
+  )
+end
 
 # NBA選手のチーム所属
-nba_player = Player.by_sport(nba.id).first
-nba_team = Team.by_sport(nba.id).first
-PlayerTeam.create!(
-  player: nba_player,
-  team: nba_team,
-  start_date: '2023-01-01'
-)
+nba_player = Player.find_by(name: 'LeBron James')
+nba_team = Team.find_by(name: 'Los Angeles Lakers')
+if nba_player && nba_team
+  PlayerTeam.create!(
+    player: nba_player,
+    team: nba_team,
+    start_date: '2018-07-01',
+    end_date: nil
+  )
+end
 
 # NFL選手のチーム所属
-nfl_player = Player.by_sport(nfl.id).first
-nfl_team = Team.by_sport(nfl.id).first
-PlayerTeam.create!(
-  player: nfl_player,
-  team: nfl_team,
-  start_date: '2023-01-01'
-)
+nfl_player = Player.find_by(name: 'Tom Brady')
+nfl_team = Team.find_by(name: 'Tampa Bay Buccaneers')
+if nfl_player && nfl_team
+  PlayerTeam.create!(
+    player: nfl_player,
+    team: nfl_team,
+    start_date: '2020-03-20',
+    end_date: '2022-12-31'
+  )
+end
 
-puts "Created player-team relationships"
+puts "Created PlayerTeam associations"
 
-# サンプル記録データ（MLB）
-puts "Creating sample MLB records..."
+# サンプルDailyRecordデータの作成
+puts "Creating sample DailyRecord data..."
 
-mlb_daily_record = DailyRecord.create!(
-  player: mlb_player,
-  team: mlb_team,
-  sport: mlb,
-  game_date: '2024-06-26',
-  stats: {
-    'at_bats' => 4,
-    'hits' => 2,
-    'home_runs' => 1,
-    'rbis' => 3,
-    'runs' => 2,
-    'stolen_bases' => 0,
-    'doubles' => 0,
-    'triples' => 0,
-    'walks' => 1,
-    'strikeouts' => 1
-  }
-)
+# MLB選手の日次記録
+if mlb_player && mlb_team
+  DailyRecord.create!(
+    player: mlb_player,
+    team: mlb_team,
+    sport: mlb,
+    game_date: '2023-06-15',
+    stats: {
+      'at_bats' => 4,
+      'hits' => 2,
+      'runs' => 1,
+      'rbis' => 2,
+      'home_runs' => 1,
+      'stolen_bases' => 0,
+      'walks' => 1,
+      'strikeouts' => 0
+    },
+    notes: 'Great performance with a home run'
+  )
+end
 
-mlb_yearly_record = YearlyRecord.create!(
-  player: mlb_player,
-  team: mlb_team,
-  sport: mlb,
-  year: 2024,
-  games_played: 150,
-  stats: {
-    'at_bats' => 600,
-    'hits' => 180,
-    'home_runs' => 30,
-    'rbis' => 100,
-    'runs' => 120,
-    'stolen_bases' => 15,
-    'doubles' => 35,
-    'triples' => 5,
-    'walks' => 80,
-    'strikeouts' => 120
-  }
-)
+# NPB選手の日次記録
+if npb_player && npb_team
+  DailyRecord.create!(
+    player: npb_player,
+    team: npb_team,
+    sport: npb,
+    game_date: '2023-08-20',
+    stats: {
+      'innings_pitched' => 9,
+      'hits_allowed' => 3,
+      'runs_allowed' => 0,
+      'earned_runs' => 0,
+      'walks' => 1,
+      'strikeouts' => 14,
+      'wins' => 1,
+      'losses' => 0
+    },
+    notes: 'Complete game shutout with 14 strikeouts'
+  )
+end
 
-# サンプル記録データ（NPB）
-puts "Creating sample NPB records..."
+puts "Created DailyRecord data"
 
-npb_daily_record = DailyRecord.create!(
-  player: npb_player,
-  team: npb_team,
-  sport: npb,
-  game_date: '2024-06-26',
-  stats: {
-    'at_bats' => 4,
-    'hits' => 1,
-    'home_runs' => 0,
-    'rbis' => 1,
-    'runs' => 1,
-    'stolen_bases' => 0,
-    'doubles' => 0,
-    'triples' => 0,
-    'walks' => 0,
-    'strikeouts' => 2
-  }
-)
+# サンプルYearlyRecordデータの作成
+puts "Creating sample YearlyRecord data..."
 
-npb_yearly_record = YearlyRecord.create!(
-  player: npb_player,
-  team: npb_team,
-  sport: npb,
-  year: 2024,
-  games_played: 140,
-  stats: {
-    'at_bats' => 550,
-    'hits' => 165,
-    'home_runs' => 25,
-    'rbis' => 90,
-    'runs' => 110,
-    'stolen_bases' => 10,
-    'doubles' => 30,
-    'triples' => 3,
-    'walks' => 70,
-    'strikeouts' => 100
-  }
-)
+# MLB選手の年次記録
+if mlb_player && mlb_team
+  YearlyRecord.create!(
+    player: mlb_player,
+    team: mlb_team,
+    sport: mlb,
+    year: 2023,
+    games_played: 82,
+    stats: {
+      'at_bats' => 308,
+      'hits' => 85,
+      'runs' => 54,
+      'rbis' => 41,
+      'home_runs' => 18,
+      'stolen_bases' => 2,
+      'walks' => 55,
+      'strikeouts' => 85
+    },
+    notes: 'Solid season despite injury'
+  )
+end
 
-# サンプル記録データ（NBA）
-puts "Creating sample NBA records..."
+# NPB選手の年次記録
+if npb_player && npb_team
+  YearlyRecord.create!(
+    player: npb_player,
+    team: npb_team,
+    sport: npb,
+    year: 2023,
+    games_played: 23,
+    stats: {
+      'innings_pitched' => 164,
+      'hits_allowed' => 128,
+      'runs_allowed' => 28,
+      'earned_runs' => 25,
+      'walks' => 28,
+      'strikeouts' => 169,
+      'wins' => 16,
+      'losses' => 6,
+      'era' => 1.21,
+      'whip' => 0.88
+    },
+    notes: 'Outstanding season with low ERA'
+  )
+end
 
-nba_daily_record = DailyRecord.create!(
-  player: nba_player,
-  team: nba_team,
-  sport: nba,
-  game_date: '2024-06-26',
-  stats: {
-    'points' => 25,
-    'field_goals' => 10,
-    'field_goal_attempts' => 18,
-    'three_pointers' => 3,
-    'three_point_attempts' => 7,
-    'free_throws' => 2,
-    'free_throw_attempts' => 3,
-    'rebounds' => 8,
-    'offensive_rebounds' => 2,
-    'defensive_rebounds' => 6,
-    'assists' => 7,
-    'steals' => 2,
-    'blocks' => 1,
-    'turnovers' => 3,
-    'fouls' => 2
-  }
-)
+puts "Created YearlyRecord data"
 
-nba_yearly_record = YearlyRecord.create!(
-  player: nba_player,
-  team: nba_team,
-  sport: nba,
-  year: 2024,
-  games_played: 82,
-  stats: {
-    'points' => 2000,
-    'field_goals' => 750,
-    'field_goal_attempts' => 1500,
-    'three_pointers' => 150,
-    'three_point_attempts' => 400,
-    'free_throws' => 350,
-    'free_throw_attempts' => 450,
-    'rebounds' => 600,
-    'offensive_rebounds' => 150,
-    'defensive_rebounds' => 450,
-    'assists' => 500,
-    'steals' => 100,
-    'blocks' => 50,
-    'turnovers' => 200,
-    'fouls' => 150
-  }
-)
-
-# サンプル記録データ（NFL）
-puts "Creating sample NFL records..."
-
-nfl_daily_record = DailyRecord.create!(
-  player: nfl_player,
-  team: nfl_team,
-  sport: nfl,
-  game_date: '2024-06-26',
-  stats: {
-    'passing_yards' => 300,
-    'passing_attempts' => 35,
-    'passing_completions' => 25,
-    'passing_touchdowns' => 3,
-    'interceptions' => 1,
-    'rushing_yards' => 20,
-    'rushing_attempts' => 5,
-    'rushing_touchdowns' => 0
-  }
-)
-
-nfl_yearly_record = YearlyRecord.create!(
-  player: nfl_player,
-  team: nfl_team,
-  sport: nfl,
-  year: 2024,
-  games_played: 17,
-  stats: {
-    'passing_yards' => 4500,
-    'passing_attempts' => 600,
-    'passing_completions' => 400,
-    'passing_touchdowns' => 35,
-    'interceptions' => 10,
-    'rushing_yards' => 300,
-    'rushing_attempts' => 80,
-    'rushing_touchdowns' => 5
-  }
-)
-
-puts "Created sample records for all sports"
-puts "Seeding completed successfully!"
+puts "Database seeding completed successfully!"
