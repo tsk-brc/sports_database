@@ -1,25 +1,48 @@
 FactoryBot.define do
   factory :sport do
     sequence(:name) { |n| "Sport #{n}" }
-    sequence(:code) { |n| ("SP" + (65 + n % 26).chr + (65 + (n / 26) % 26).chr)[0, 4] }
+    code { 'SP' }
+
+    after(:build) do |sport|
+      existing = Sport.find_by(code: sport.code)
+      if existing
+        sport.id = existing.id
+        sport.name = existing.name
+      end
+    end
 
     trait :mlb do
-      name { 'Major League Baseball' }
+      sequence(:name) { |n| "Major League Baseball #{n}" }
       code { 'MLB' }
     end
 
     trait :npb do
-      name { 'Nippon Professional Baseball' }
+      sequence(:name) { |n| "Nippon Professional Baseball #{n}" }
       code { 'NPB' }
     end
 
     trait :nba do
-      name { 'National Basketball Association' }
+      sequence(:name) { |n| "National Basketball Association #{n}" }
       code { 'NBA' }
     end
 
     trait :nfl do
-      name { 'National Football League' }
+      sequence(:name) { |n| "National Football League #{n}" }
+      code { 'NFL' }
+    end
+
+    trait :baseball do
+      sequence(:name) { |n| "Baseball #{n}" }
+      code { 'MLB' }
+    end
+
+    trait :basketball do
+      sequence(:name) { |n| "Basketball #{n}" }
+      code { 'NBA' }
+    end
+
+    trait :football do
+      sequence(:name) { |n| "Football #{n}" }
       code { 'NFL' }
     end
   end

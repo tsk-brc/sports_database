@@ -34,4 +34,8 @@ RUN npm install
 
 WORKDIR /app
 
+# Make sure both Rails and Vite are available globally
+RUN ln -sf /app/backend/bin/rails /usr/local/bin/rails
+RUN ln -sf /app/frontend/node_modules/.bin/vite /usr/local/bin/vite
+
 CMD ["bash", "-c", "cd backend && rm -f tmp/pids/server.pid && bundle exec rails s -b 0.0.0.0"] 

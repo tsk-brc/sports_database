@@ -1,8 +1,16 @@
 require 'rails_helper'
 
 RSpec.describe DailyRecord, type: :model do
+  let(:sport) { create(:sport, :mlb) }
+  let(:player) { create(:player, sport: sport) }
+  let(:team) { create(:team, sport: sport) }
+
+  before do
+    create(:player_team, player: player, team: team, start_date: Date.new(2020, 1, 1), end_date: Date.new(2030, 12, 31))
+  end
+
   describe 'validations' do
-    subject { build(:daily_record) }
+    subject { build(:daily_record, sport: sport, player: player, team: team) }
 
     it { is_expected.to belong_to(:player) }
     it { is_expected.to belong_to(:team) }
@@ -20,13 +28,18 @@ RSpec.describe DailyRecord, type: :model do
 
   describe 'factory' do
     it 'has a valid factory' do
-      expect(build(:daily_record)).to be_valid
+      expect(build(:daily_record, sport: sport, player: player, team: team)).to be_valid
     end
   end
 
   describe 'scopes' do
-    let!(:recent_record) { create(:daily_record, game_date: 1.day.ago) }
-    let!(:old_record) { create(:daily_record, game_date: 10.days.ago) }
+    let(:recent_record) { create(:daily_record, game_date: 3.days.ago, sport: sport, player: player, team: team) }
+    let(:old_record) { create(:daily_record, game_date: 10.days.ago, sport: sport, player: player, team: team) }
+
+    before do
+      recent_record
+      old_record
+    end
 
     describe '.recent' do
       it 'returns records from the last 7 days' do
@@ -37,7 +50,7 @@ RSpec.describe DailyRecord, type: :model do
 
     describe '.by_date' do
       it 'returns records for the specified date' do
-        expect(described_class.by_date(1.day.ago.to_date)).to include(recent_record)
+        expect(described_class.by_date(3.days.ago.to_date)).to include(recent_record)
         expect(described_class.by_date(10.days.ago.to_date)).to include(old_record)
       end
     end
@@ -53,7 +66,7 @@ RSpec.describe DailyRecord, type: :model do
   end
 
   describe 'instance methods' do
-    let(:daily_record) { create(:daily_record) }
+    let(:daily_record) { create(:daily_record, sport: sport, player: player, team: team) }
 
     describe '#stat_value' do
       context 'when stat exists' do
@@ -85,7 +98,7 @@ RSpec.describe DailyRecord, type: :model do
 
     describe '#stat_keys' do
       it 'returns array of stat keys' do
-        expect(daily_record.stat_keys).to include('hits', 'at_bats', 'runs')
+        expect(daily_record.stat_keys).to include('hits', 'runs', 'rbis')
       end
     end
   end
@@ -93,7 +106,7 @@ RSpec.describe DailyRecord, type: :model do
   describe 'callbacks' do
     describe 'before_save' do
       it 'converts date string to Date object' do
-        daily_record = build(:daily_record, game_date: '2023-05-15')
+        daily_record = build(:daily_record, game_date: '2023-05-15', sport: sport, player: player, team: team)
         daily_record.save!
         expect(daily_record.game_date).to be_a(Date)
         expect(daily_record.game_date).to eq(Date.parse('2023-05-15'))

@@ -1,28 +1,34 @@
 FactoryBot.define do
   factory :yearly_record do
-    association :player
-    association :sport
+    association :sport, :baseball
+    association :player, factory: :player
+    association :team, factory: :team
     year { Time.current.year }
-    stats { { 'home_runs' => 30, 'rbis' => 100, 'batting_average' => 0.280 } }
+    games_played { 100 }
+    stats { { "at_bats" => 500, "hits" => 150, "home_runs" => 30, "rbis" => 100, "runs" => 80 } }
+    notes { "Sample season notes" }
 
-    trait :current_year do
-      year { Time.current.year }
+    trait :with_basketball_stats do
+      association :sport, :basketball
+      stats { { "points" => 2000, "rebounds" => 800, "assists" => 400 } }
+    end
+
+    trait :with_football_stats do
+      association :sport, :football
+      stats { { "passing_yards" => 4000, "touchdowns" => 25, "interceptions" => 10 } }
+    end
+
+    trait :with_baseball_stats do
+      association :sport, :baseball
+      stats { { "at_bats" => 500, "hits" => 150, "home_runs" => 30 } }
     end
 
     trait :last_year do
       year { Time.current.year - 1 }
     end
 
-    trait :baseball_stats do
-      stats { { 'home_runs' => 30, 'rbis' => 100, 'batting_average' => 0.280, 'stolen_bases' => 15 } }
-    end
-
-    trait :basketball_stats do
-      stats { { 'points_per_game' => 25.5, 'rebounds_per_game' => 8.2, 'assists_per_game' => 6.8 } }
-    end
-
-    trait :football_stats do
-      stats { { 'passing_yards' => 4500, 'touchdowns' => 35, 'interceptions' => 8 } }
+    trait :five_years_ago do
+      year { Time.current.year - 5 }
     end
   end
 end

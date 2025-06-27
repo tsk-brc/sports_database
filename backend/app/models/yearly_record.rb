@@ -3,18 +3,37 @@ class YearlyRecord < ApplicationRecord
   belongs_to :team
   belongs_to :sport
 
-  validates :year, presence: true, numericality: { greater_than: 1800, less_than_or_equal_to: Time.current.year }
+  validates :year, presence: true, numericality: { greater_than: 1800, less_than_or_equal_to: Time.current.year, only_integer: true }
   validates :games_played, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :stats, presence: true
+  validates :player_id, uniqueness: { scope: [ :team_id, :sport_id, :year ] }
   validate :player_must_be_on_team_in_year
-  validate :unique_player_team_sport_year
   validate :stats_must_match_sport
 
   scope :by_year, ->(year) { where(year: year) }
+  scope :current_year, -> { where(year: Time.current.year) }
+  scope :recent_years, -> { where(year: 5.years.ago.year..) }
   scope :by_player, ->(player_id) { where(player_id: player_id) }
   scope :by_team, ->(team_id) { where(team_id: team_id) }
   scope :by_sport, ->(sport_id) { where(sport_id: sport_id) }
   scope :recent, -> { order(year: :desc) }
+
+  # 統計値の取得
+  def stat_value(key)
+    stats[key.to_s]
+  end
+
+  def has_stat?(key)
+    stats.key?(key.to_s)
+  end
+
+  def stat_keys
+    stats.keys
+  end
+
+  def current_year?
+    year == Time.current.year
+  end
 
   # 競技ごとの統計アクセサ
   def batting_stats
@@ -59,6 +78,8 @@ class YearlyRecord < ApplicationRecord
     (stat_value.to_f / games_played).round(2)
   end
 
+  before_save :convert_year_string
+
   private
 
   def player_must_be_on_team_in_year
@@ -70,15 +91,6 @@ class YearlyRecord < ApplicationRecord
     errors.add(:base, '指定年の時点で選手がそのチームに所属していません') unless player_team.exists?
   end
 
-  def unique_player_team_sport_year
-    return unless player_id && team_id && sport_id && year
-
-    existing_record = YearlyRecord.where(player_id: player_id, team_id: team_id, sport_id: sport_id, year: year)
-                                 .where.not(id: id)
-
-    errors.add(:base, '同じ選手・チーム・競技・年の組み合わせの記録が既に存在します') if existing_record.exists?
-  end
-
   def stats_must_match_sport
     return unless sport && stats.present?
 
@@ -86,5 +98,9 @@ class YearlyRecord < ApplicationRecord
     invalid_fields = stats.keys - valid_fields
 
     errors.add(:stats, "競技 #{sport.name} では以下のフィールドは無効です: #{invalid_fields.join(', ')}") if invalid_fields.any?
+  end
+
+  def convert_year_string
+    self.year = year.to_i if year.is_a?(String)
   end
 end

@@ -3,6 +3,8 @@ FactoryBot.define do
     sequence(:name) { |n| "Player #{n}" }
     position { 'Pitcher' }
     birth_date { 25.years.ago.to_date }
+    height { 180 }
+    weight { 80 }
     association :sport
 
     trait :mlb do

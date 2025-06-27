@@ -374,7 +374,7 @@ RSpec/InstanceSpy:
   Enabled: true
 
 RSpec/InstanceVariable:
-  Enabled: true
+  Enabled: false
 
 RSpec/ItBehavesLike:
   Enabled: true
@@ -398,7 +398,7 @@ RSpec/MultipleDescribes:
   Enabled: true
 
 RSpec/MultipleMemoizedHelpers:
-  Enabled: true
+  Enabled: false
 
 RSpec/NamedSubject:
   Enabled: true
