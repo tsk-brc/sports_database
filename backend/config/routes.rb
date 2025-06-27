@@ -15,6 +15,7 @@ Rails.application.routes.draw do
   # API routes
   namespace :api do
     get 'baseball', to: 'baseball#index'
+    get 'basketball', to: 'basketball#index'
     resources :players, only: [:show, :index] do
       collection do
         get 'related/:identifier', to: 'players#related'
