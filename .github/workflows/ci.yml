@@ -66,10 +66,20 @@ jobs:
         RAILS_ENV: test
         DATABASE_URL: mysql2://root:password@127.0.0.1:3306/sports_database_test
     
-    - name: Run tests
+    - name: Run backend tests
       run: |
         cd backend
         bundle exec rspec --format documentation
       env:
         RAILS_ENV: test
         DATABASE_URL: mysql2://root:password@127.0.0.1:3306/sports_database_test 
+
+    - name: Install frontend dependencies
+      run: |
+        cd frontend
+        npm ci
+
+    - name: Run frontend tests
+      run: |
+        cd frontend
+        npm test 
