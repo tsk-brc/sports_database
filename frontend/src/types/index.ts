@@ -103,4 +103,4 @@ export interface BaseballStats {
     era?: number;
     whip?: number;
   };
-} 
+}

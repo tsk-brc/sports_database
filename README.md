@@ -129,18 +129,24 @@ make migrate       # マイグレーション実行
 make seed          # シード実行
 make reset         # DBリセット＆シード
 
-# RuboCop（コード品質チェック）
+# RuboCop（バックエンドのコード品質チェック）
 make rubocop       # RuboCopチェック実行
 make rubocop-fix   # RuboCop自動修正
 
-# テスト
+# バックエンドテスト
 make test          # RSpecテスト実行
 make test-prepare  # テストDB準備
+
+# フロントエンド品質管理・テスト
+make frontend-install # 依存インストール（初回や依存追加時に必須）
+make frontend-format  # Prettierによるコード整形
+make frontend-lint    # ESLintによるリント
+make frontend-test    # Jestによるテスト
 ```
 
 ## 🔍 コード品質管理
 
-### RuboCop
+### RuboCop（バックエンド）
 
 このプロジェクトではRuboCopを使用してコードスタイルを統一しています。
 
@@ -174,9 +180,29 @@ docker-compose exec backend bash -c "cd backend && bundle exec rubocop"
 - スタイル: Rails準拠
 - 除外ファイル: `db/`, `config/`, `vendor/`, `node_modules/`, `tmp/`, `log/`, `storage/`
 
+### Prettier & ESLint（フロントエンド）
+
+このプロジェクトではPrettierとESLintを使用してフロントエンドのコードスタイル・品質を統一しています。
+
+#### Makefileでの実行
+
+```bash
+make frontend-format # Prettierによるコード整形
+make frontend-lint   # ESLintによるリント
+```
+
+#### CIでの自動チェック
+
+- プルリクエスト作成時にPrettier/ESLintによる自動チェックが実行されます。
+- フォーマット違反やLintエラーがある場合はCIがfailします。
+
+#### Prettier/ESLint設定
+- Prettier: `frontend/.prettierrc`
+- ESLint: `frontend/eslint.config.js`
+
 ## 🧪 テスト
 
-### RSpec
+### RSpec（バックエンド）
 
 このプロジェクトではRSpecを使用してテストを実行しています。
 
@@ -216,6 +242,25 @@ docker-compose exec backend bash -c "cd backend && bundle exec rails db:schema:l
 - **ファクトリー**: `backend/spec/factories/`
 - **テスト設定**: `backend/spec/rails_helper.rb`
 - **テストデータ**: FactoryBotを使用
+
+### Jest（フロントエンド）
+
+フロントエンドのテストはJest + React Testing Libraryで実装されています。
+
+#### Makefileでの実行
+
+```bash
+make frontend-test # Jestテスト実行
+```
+
+#### CIでの自動テスト
+
+- プルリクエスト作成時にJestテストが自動実行されます。
+- テストが失敗した場合はCIがfailします。
+
+#### テスト構成
+- テスト: `frontend/src/**/*.test.tsx`
+- 設定: `frontend/jest.config.cjs` など
 
 ## 🌐 アクセスポイント
 

@@ -1,4 +1,4 @@
-.PHONY: help setup start stop restart logs clean reset seed migrate rubocop rubocop-fix test test-prepare
+.PHONY: help setup start stop restart logs clean reset seed migrate rubocop rubocop-fix test test-prepare frontend-format frontend-lint frontend-test frontend-install
 
 # デフォルトターゲット
 help:
@@ -17,6 +17,10 @@ help:
 	@echo "rubocop-fix - Run RuboCop with autocorrect"
 	@echo "test     - Run RSpec tests"
 	@echo "test-prepare - Prepare test database"
+	@echo "frontend-format - Run Prettier format"
+	@echo "frontend-lint - Run ESLint lint"
+	@echo "frontend-test - Run Jest test"
+	@echo "frontend-install - Install frontend dependencies"
 
 # 初期セットアップ
 setup:
@@ -94,4 +98,20 @@ test:
 # Prepare test database
 test-prepare:
 	docker compose exec backend bash -c "cd backend && bundle exec rails db:create RAILS_ENV=test"
-	docker compose exec backend bash -c "cd backend && bundle exec rails db:schema:load RAILS_ENV=test" 
+	docker compose exec backend bash -c "cd backend && bundle exec rails db:schema:load RAILS_ENV=test"
+
+# フロントエンド: 依存インストール
+frontend-install:
+	docker compose run --rm frontend bash -c "cd frontend && npm ci"
+
+# フロントエンド: Prettierによるフォーマット
+frontend-format:
+	docker compose run --rm frontend bash -c "cd frontend && npm run format"
+
+# フロントエンド: ESLintによるリント
+frontend-lint:
+	docker compose run --rm frontend bash -c "cd frontend && npm run lint"
+
+# フロントエンド: Jestによるテスト
+frontend-test:
+	docker compose run --rm frontend bash -c "cd frontend && npm test" 

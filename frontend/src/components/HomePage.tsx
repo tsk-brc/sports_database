@@ -8,12 +8,18 @@ const HomePage: React.FC = () => {
       <h1>スポーツデータベース</h1>
       <p>見たいスポーツを選択してください</p>
       <div className="sports-buttons">
-        <Link to="/baseball" className="sport-btn baseball">野球（MLB・NPB）</Link>
-        <button className="sport-btn basketball" disabled>バスケットボール（NBA）</button>
-        <button className="sport-btn football" disabled>アメリカンフットボール（NFL）</button>
+        <Link to="/baseball" className="sport-btn baseball">
+          野球（MLB・NPB）
+        </Link>
+        <button className="sport-btn basketball" disabled>
+          バスケットボール（NBA）
+        </button>
+        <button className="sport-btn football" disabled>
+          アメリカンフットボール（NFL）
+        </button>
       </div>
     </div>
   );
 };
 
-export default HomePage; 
+export default HomePage;
