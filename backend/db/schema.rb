@@ -10,22 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_06_26_230643) do
+ActiveRecord::Schema[8.0].define(version: 2025_06_27_004829) do
   create_table "daily_records", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.bigint "team_id", null: false
+    t.bigint "sport_id", null: false
     t.date "game_date", null: false
-    t.integer "at_bats"
-    t.integer "hits"
-    t.integer "home_runs"
-    t.integer "rbis"
-    t.integer "runs"
-    t.integer "stolen_bases"
+    t.json "stats", null: false
+    t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["game_date"], name: "index_daily_records_on_game_date"
-    t.index ["player_id", "team_id", "game_date"], name: "index_daily_records_on_player_id_and_team_id_and_game_date", unique: true
+    t.index ["player_id", "team_id", "sport_id", "game_date"], name: "index_daily_records_on_player_team_sport_date", unique: true
     t.index ["player_id"], name: "index_daily_records_on_player_id"
+    t.index ["sport_id"], name: "index_daily_records_on_sport_id"
     t.index ["team_id"], name: "index_daily_records_on_team_id"
   end
 
@@ -51,8 +49,21 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_26_230643) do
     t.integer "weight"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "sport_id", default: 1, null: false
     t.index ["name"], name: "index_players_on_name"
     t.index ["position"], name: "index_players_on_position"
+    t.index ["sport_id", "name"], name: "index_players_on_sport_id_and_name", unique: true
+    t.index ["sport_id"], name: "index_players_on_sport_id"
+  end
+
+  create_table "sports", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "code", null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_sports_on_code", unique: true
+    t.index ["name"], name: "index_sports_on_name", unique: true
   end
 
   create_table "teams", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -62,35 +73,41 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_26_230643) do
     t.integer "founded_year"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "sport_id", default: 1, null: false
+    t.string "conference"
+    t.string "division"
     t.index ["league", "name"], name: "index_teams_on_league_and_name", unique: true
     t.index ["league"], name: "index_teams_on_league"
     t.index ["name"], name: "index_teams_on_name"
+    t.index ["sport_id", "name"], name: "index_teams_on_sport_id_and_name", unique: true
+    t.index ["sport_id"], name: "index_teams_on_sport_id"
   end
 
   create_table "yearly_records", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.bigint "team_id", null: false
+    t.bigint "sport_id", null: false
     t.integer "year", null: false
     t.integer "games_played"
-    t.integer "at_bats"
-    t.integer "hits"
-    t.integer "home_runs"
-    t.integer "rbis"
-    t.integer "runs"
-    t.integer "stolen_bases"
-    t.decimal "batting_average", precision: 4, scale: 3
+    t.json "stats", null: false
+    t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["player_id", "team_id", "year"], name: "index_yearly_records_on_player_id_and_team_id_and_year", unique: true
+    t.index ["player_id", "team_id", "sport_id", "year"], name: "index_yearly_records_on_player_team_sport_year", unique: true
     t.index ["player_id"], name: "index_yearly_records_on_player_id"
+    t.index ["sport_id"], name: "index_yearly_records_on_sport_id"
     t.index ["team_id"], name: "index_yearly_records_on_team_id"
     t.index ["year"], name: "index_yearly_records_on_year"
   end
 
   add_foreign_key "daily_records", "players"
+  add_foreign_key "daily_records", "sports"
   add_foreign_key "daily_records", "teams"
   add_foreign_key "player_teams", "players"
   add_foreign_key "player_teams", "teams"
+  add_foreign_key "players", "sports"
+  add_foreign_key "teams", "sports"
   add_foreign_key "yearly_records", "players"
+  add_foreign_key "yearly_records", "sports"
   add_foreign_key "yearly_records", "teams"
 end

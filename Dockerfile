@@ -1,5 +1,5 @@
 # フロントエンド用（Node.js + React + TypeScript）
-FROM node:22 AS frontend
+FROM node:20 AS frontend
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm install
@@ -16,9 +16,9 @@ WORKDIR /app
 
 # 実行用イメージ
 FROM ruby:3.2
-# Node.js公式リポジトリから22.xをインストール
+# Node.js公式リポジトリから20.xをインストール
 RUN apt-get update -qq && apt-get install -y curl && \
-    curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
+    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
     apt-get install -y nodejs
 WORKDIR /app
 

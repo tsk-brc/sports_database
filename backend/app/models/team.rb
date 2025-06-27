@@ -11,7 +11,7 @@ class Team < ApplicationRecord
   validates :name, uniqueness: { scope: :sport_id }
   validates :conference, presence: true
   validates :division, presence: true
-  validates :founded_year, numericality: { greater_than: 1800, less_than_or_equal_to: Time.zone.current.year }, allow_nil: true
+  validates :founded_year, numericality: { greater_than: 1800, less_than_or_equal_to: Time.current.year }, allow_nil: true
 
   # スコープ
   scope :by_sport, ->(sport_id) { where(sport_id: sport_id) }
@@ -47,6 +47,6 @@ class Team < ApplicationRecord
 
   def team_age
     return nil unless founded_year
-    Time.zone.current.year - founded_year
+    Time.current.year - founded_year
   end
 end

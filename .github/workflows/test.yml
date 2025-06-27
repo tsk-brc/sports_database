@@ -1,0 +1,52 @@
+name: RSpec Tests
+
+on:
+  pull_request:
+    branches: [ main, master ]
+  push:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: sports_database_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.2'
+        bundler-cache: true
+    
+    - name: Install dependencies
+      run: |
+        cd backend
+        bundle install
+    
+    - name: Set up database
+      run: |
+        cd backend
+        bundle exec rails db:create RAILS_ENV=test
+        bundle exec rails db:schema:load RAILS_ENV=test
+      env:
+        RAILS_ENV: test
+        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/sports_database_test
+    
+    - name: Run tests
+      run: |
+        cd backend
+        bundle exec rspec --format documentation
+      env:
+        RAILS_ENV: test
+        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/sports_database_test 

@@ -1,4 +1,4 @@
-.PHONY: help setup start stop restart logs clean reset seed migrate rubocop rubocop-fix
+.PHONY: help setup start stop restart logs clean reset seed migrate rubocop rubocop-fix test test-prepare
 
 # デフォルトターゲット
 help:
@@ -15,6 +15,8 @@ help:
 	@echo "migrate  - Run database migrations only"
 	@echo "rubocop  - Run RuboCop code analysis"
 	@echo "rubocop-fix - Run RuboCop with autocorrect"
+	@echo "test     - Run RSpec tests"
+	@echo "test-prepare - Prepare test database"
 
 # 初期セットアップ
 setup:
@@ -83,4 +85,13 @@ rubocop:
 
 # RuboCop with autocorrect
 rubocop-fix:
-	docker-compose exec backend bash -c "cd backend && bundle exec rubocop --autocorrect-all" 
+	docker-compose exec backend bash -c "cd backend && bundle exec rubocop --autocorrect-all"
+
+# RSpec tests
+test:
+	docker-compose exec backend bash -c "cd backend && bundle exec rspec"
+
+# Prepare test database
+test-prepare:
+	docker-compose exec backend bash -c "cd backend && bundle exec rails db:create RAILS_ENV=test"
+	docker-compose exec backend bash -c "cd backend && bundle exec rails db:schema:load RAILS_ENV=test" 

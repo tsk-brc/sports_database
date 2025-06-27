@@ -1,13 +1,16 @@
 class Sport < ApplicationRecord
-  has_many :players, dependent: :restrict_with_error
-  has_many :teams, dependent: :restrict_with_error
-  has_many :daily_records, dependent: :restrict_with_error
-  has_many :yearly_records, dependent: :restrict_with_error
+  has_many :players, dependent: :destroy
+  has_many :teams, dependent: :destroy
+  has_many :daily_records, dependent: :destroy
+  has_many :yearly_records, dependent: :destroy
 
   validates :name, presence: true, uniqueness: true
   validates :code, presence: true, uniqueness: true, format: { with: /\A[A-Z]{2,4}\z/ }
 
   scope :ordered, -> { order(:name) }
+  scope :baseball, -> { where(code: ['MLB', 'NPB']) }
+  scope :basketball, -> { where(code: ['NBA']) }
+  scope :football, -> { where(code: ['NFL']) }
 
   # 競技ごとの統計フィールド定義
   def stat_fields
@@ -30,6 +33,19 @@ class Sport < ApplicationRecord
     else
       {}
     end
+  end
+
+  # 競技タイプ判定メソッド
+  def baseball?
+    ['MLB', 'NPB'].include?(code)
+  end
+
+  def basketball?
+    ['NBA'].include?(code)
+  end
+
+  def football?
+    ['NFL'].include?(code)
   end
 
   # 競技ごとの計算メソッド

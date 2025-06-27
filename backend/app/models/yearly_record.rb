@@ -3,7 +3,7 @@ class YearlyRecord < ApplicationRecord
   belongs_to :team
   belongs_to :sport
 
-  validates :year, presence: true, numericality: { greater_than: 1800, less_than_or_equal_to: Time.zone.current.year }
+  validates :year, presence: true, numericality: { greater_than: 1800, less_than_or_equal_to: Time.current.year }
   validates :games_played, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :stats, presence: true
   validate :player_must_be_on_team_in_year

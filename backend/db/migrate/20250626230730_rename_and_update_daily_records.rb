@@ -8,7 +8,7 @@ class RenameAndUpdateDailyRecords < ActiveRecord::Migration[8.0]
       t.references :team, null: false, foreign_key: true
       t.references :sport, null: false, foreign_key: true
       t.date :game_date, null: false
-      t.jsonb :stats, null: false, default: {}
+      t.json :stats, null: false
       t.text :notes
 
       t.timestamps
@@ -16,6 +16,5 @@ class RenameAndUpdateDailyRecords < ActiveRecord::Migration[8.0]
 
     add_index :daily_records, [:player_id, :team_id, :sport_id, :game_date], unique: true, name: 'index_daily_records_on_player_team_sport_date'
     add_index :daily_records, :game_date
-    add_index :daily_records, :stats, using: :gin
   end
 end 

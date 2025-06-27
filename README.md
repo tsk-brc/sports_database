@@ -84,6 +84,10 @@ make reset         # DBリセット＆シード
 # RuboCop（コード品質チェック）
 make rubocop       # RuboCopチェック実行
 make rubocop-fix   # RuboCop自動修正
+
+# テスト
+make test          # RSpecテスト実行
+make test-prepare  # テストDB準備
 ```
 
 ## 🔍 コード品質管理
@@ -121,6 +125,49 @@ docker-compose exec backend bash -c "cd backend && bundle exec rubocop"
 - 対象言語: Ruby 3.2
 - スタイル: Rails準拠
 - 除外ファイル: `db/`, `config/`, `vendor/`, `node_modules/`, `tmp/`, `log/`, `storage/`
+
+## 🧪 テスト
+
+### RSpec
+
+このプロジェクトではRSpecを使用してテストを実行しています。
+
+#### Makefileでの実行
+
+```bash
+make test          # テスト実行
+make test-prepare  # テストDB準備
+```
+
+#### 旧コマンド（参考）
+
+```bash
+# テスト実行（直接）
+docker-compose exec backend bash -c "cd backend && bundle exec rspec"
+
+# 特定のテストファイルのみ実行
+docker-compose exec backend bash -c "cd backend && bundle exec rspec spec/models/player_spec.rb"
+
+# テストDB準備
+docker-compose exec backend bash -c "cd backend && bundle exec rails db:create RAILS_ENV=test"
+docker-compose exec backend bash -c "cd backend && bundle exec rails db:schema:load RAILS_ENV=test"
+```
+
+#### GitHub Actions
+
+プルリクエストを作成すると、自動的にテストが実行されます：
+
+1. プルリクエストを作成
+2. GitHub Actionsが自動的にRSpecテストを実行
+3. テストが失敗した場合はコメントで指摘
+4. 全てのテストが通るまでマージ不可
+
+#### テスト構成
+
+- **モデルテスト**: `backend/spec/models/`
+- **ファクトリー**: `backend/spec/factories/`
+- **テスト設定**: `backend/spec/rails_helper.rb`
+- **テストデータ**: FactoryBotを使用
 
 ## 🌐 アクセスポイント
 
