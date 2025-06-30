@@ -32,3 +32,12 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+
+# Ignore coverage reports
+/coverage/
+
+# Ignore Spring files
+/spring/
+
+# Ignore RSpec status file
+/.rspec_status

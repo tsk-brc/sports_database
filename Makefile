@@ -1,4 +1,4 @@
-.PHONY: help setup start stop restart logs clean reset seed migrate rubocop rubocop-fix test test-prepare frontend-format frontend-lint frontend-test frontend-install
+.PHONY: help setup start stop restart logs clean reset seed migrate rubocop rubocop-fix test test-prepare frontend-format frontend-lint frontend-test frontend-install frontend-reinstall
 
 # デフォルトターゲット
 help:
@@ -21,6 +21,7 @@ help:
 	@echo "frontend-lint - Run ESLint lint"
 	@echo "frontend-test - Run Jest test"
 	@echo "frontend-install - Install frontend dependencies"
+	@echo "frontend-reinstall - Reinstall frontend dependencies (fix rollup issues)"
 
 # 初期セットアップ
 setup:
@@ -103,6 +104,14 @@ test-prepare:
 # フロントエンド: 依存インストール
 frontend-install:
 	docker compose run --rm frontend bash -c "cd frontend && npm ci"
+
+# フロントエンド: 依存関係再インストール（rollup問題修正用）
+frontend-reinstall:
+	@echo "🔄 Reinstalling frontend dependencies..."
+	docker compose stop frontend
+	docker compose run --rm frontend bash -c "cd frontend && npm cache clean --force && npm install --force"
+	docker compose up frontend -d
+	@echo "✅ Frontend dependencies reinstalled!"
 
 # フロントエンド: Prettierによるフォーマット
 frontend-format:
