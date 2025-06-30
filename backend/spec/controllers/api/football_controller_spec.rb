@@ -5,9 +5,10 @@ RSpec.describe Api::FootballController, type: :controller do
     let!(:nfl_sport) { create(:sport, code: 'NFL', name: 'NFL') }
     let!(:nfl_team) { create(:team, sport: nfl_sport, name: 'Kansas City Chiefs', conference: 'AFC', division: 'West') }
     let!(:nfl_player) { create(:player, sport: nfl_sport, name: 'Patrick Mahomes', position: 'QB') }
-    let!(:nfl_record) { create(:yearly_record, player: nfl_player, team: nfl_team, sport: nfl_sport, year: 2023) }
+    let(:nfl_record) { create(:yearly_record, player: nfl_player, team: nfl_team, sport: nfl_sport, year: 2023) }
 
     before do
+      nfl_record # 明示的に参照して生成
       get :index
     end
 
@@ -20,26 +21,28 @@ RSpec.describe Api::FootballController, type: :controller do
     end
 
     it 'includes NFL players' do
-      json_response = JSON.parse(response.body)
+      json_response = response.parsed_body
       expect(json_response['players']).to be_present
       expect(json_response['players'].first['name']).to eq('Patrick Mahomes')
     end
 
     it 'includes NFL teams' do
-      json_response = JSON.parse(response.body)
+      json_response = response.parsed_body
       expect(json_response['teams']).to be_present
       expect(json_response['teams'].first['name']).to eq('Kansas City Chiefs')
     end
 
     it 'includes NFL yearly records' do
-      json_response = JSON.parse(response.body)
+      json_response = response.parsed_body
       expect(json_response['yearly_records']).to be_present
       expect(json_response['yearly_records'].first['year']).to eq(2023)
+      expect(json_response['yearly_records'].first['player_id']).to eq(nfl_player.id)
+      expect(json_response['yearly_records'].first['team_id']).to eq(nfl_team.id)
     end
 
     it 'only includes NFL data' do
       # 他のスポーツのデータが混入していないことを確認
-      json_response = JSON.parse(response.body)
+      json_response = response.parsed_body
       players = json_response['players']
       teams = json_response['teams']
       records = json_response['yearly_records']
@@ -49,4 +52,4 @@ RSpec.describe Api::FootballController, type: :controller do
       expect(records.all? { |r| r['sport_id'] == nfl_sport.id }).to be true
     end
   end
-end 
+end

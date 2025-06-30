@@ -39,4 +39,4 @@ class Api::FootballController < ApplicationController
       daily_records: daily_records.as_json(include: [ :player, :team ]),
     }
   end
-end 
+end

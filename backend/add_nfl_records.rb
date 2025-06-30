@@ -1,5 +1,5 @@
 # NFLの年次記録を追加するスクリプト
-puts "Adding NFL yearly records..."
+Rails.logger.debug "Adding NFL yearly records..."
 
 nfl = Sport.find_by(code: 'NFL')
 
@@ -14,7 +14,7 @@ if nfl_player && nfl_team
     start_date: '2020-03-20',
     end_date: nil
   )
-  puts "Updated Tom Brady team association"
+  Rails.logger.debug "Updated Tom Brady team association"
 end
 
 nfl_mahomes = Player.find_by(name: 'Patrick Mahomes', sport: nfl)
@@ -27,7 +27,7 @@ if nfl_mahomes && nfl_chiefs
     start_date: '2017-01-01',
     end_date: nil
   )
-  puts "Updated Patrick Mahomes team association"
+  Rails.logger.debug "Updated Patrick Mahomes team association"
 end
 
 nfl_rodgers = Player.find_by(name: 'Aaron Rodgers', sport: nfl)
@@ -40,7 +40,7 @@ if nfl_rodgers && nfl_jets
     start_date: '2023-01-01',
     end_date: nil
   )
-  puts "Updated Aaron Rodgers team association"
+  Rails.logger.debug "Updated Aaron Rodgers team association"
 end
 
 # NFL選手の年次記録
@@ -55,11 +55,11 @@ if nfl_player && nfl_team
       'interceptions' => 9,
       'rushing_yards' => 50,
       'rushing_attempts' => 20,
-      'rushing_touchdowns' => 1
+      'rushing_touchdowns' => 1,
     }
     yr.notes = 'Final season with Tampa Bay Buccaneers'
   end
-  puts "Added Tom Brady record"
+  Rails.logger.debug "Added Tom Brady record"
 end
 
 # NFL選手の年次記録（Patrick Mahomes）
@@ -74,11 +74,11 @@ if nfl_mahomes && nfl_chiefs
       'interceptions' => 12,
       'rushing_yards' => 150,
       'rushing_attempts' => 50,
-      'rushing_touchdowns' => 2
+      'rushing_touchdowns' => 2,
     }
     yr.notes = 'Super Bowl MVP season'
   end
-  puts "Added Patrick Mahomes record"
+  Rails.logger.debug "Added Patrick Mahomes record"
 end
 
 # NFL選手の年次記録（Aaron Rodgers）
@@ -93,12 +93,12 @@ if nfl_rodgers && nfl_jets
       'interceptions' => 0,
       'rushing_yards' => 0,
       'rushing_attempts' => 0,
-      'rushing_touchdowns' => 0
+      'rushing_touchdowns' => 0,
     }
     yr.notes = 'Injured in first game of the season'
   end
-  puts "Added Aaron Rodgers record"
+  Rails.logger.debug "Added Aaron Rodgers record"
 end
 
-puts "NFL yearly records added successfully!"
-puts "Total NFL yearly records: #{YearlyRecord.joins(:sport).where(sports: { code: 'NFL' }).count}" 
+Rails.logger.debug "NFL yearly records added successfully!"
+Rails.logger.debug { "Total NFL yearly records: #{YearlyRecord.joins(:sport).where(sports: { code: 'NFL' }).count}" }
