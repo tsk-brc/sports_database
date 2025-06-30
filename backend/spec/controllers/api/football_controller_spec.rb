@@ -1,0 +1,52 @@
+require 'rails_helper'
+
+RSpec.describe Api::FootballController, type: :controller do
+  describe 'GET #index' do
+    let!(:nfl_sport) { create(:sport, code: 'NFL', name: 'NFL') }
+    let!(:nfl_team) { create(:team, sport: nfl_sport, name: 'Kansas City Chiefs', conference: 'AFC', division: 'West') }
+    let!(:nfl_player) { create(:player, sport: nfl_sport, name: 'Patrick Mahomes', position: 'QB') }
+    let!(:nfl_record) { create(:yearly_record, player: nfl_player, team: nfl_team, sport: nfl_sport, year: 2023) }
+
+    before do
+      get :index
+    end
+
+    it 'returns http success' do
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'returns JSON response' do
+      expect(response.content_type).to include('application/json')
+    end
+
+    it 'includes NFL players' do
+      json_response = JSON.parse(response.body)
+      expect(json_response['players']).to be_present
+      expect(json_response['players'].first['name']).to eq('Patrick Mahomes')
+    end
+
+    it 'includes NFL teams' do
+      json_response = JSON.parse(response.body)
+      expect(json_response['teams']).to be_present
+      expect(json_response['teams'].first['name']).to eq('Kansas City Chiefs')
+    end
+
+    it 'includes NFL yearly records' do
+      json_response = JSON.parse(response.body)
+      expect(json_response['yearly_records']).to be_present
+      expect(json_response['yearly_records'].first['year']).to eq(2023)
+    end
+
+    it 'only includes NFL data' do
+      # 他のスポーツのデータが混入していないことを確認
+      json_response = JSON.parse(response.body)
+      players = json_response['players']
+      teams = json_response['teams']
+      records = json_response['yearly_records']
+
+      expect(players.all? { |p| p['sport']['code'] == 'NFL' }).to be true
+      expect(teams.all? { |t| t['sport_id'] == nfl_sport.id }).to be true
+      expect(records.all? { |r| r['sport_id'] == nfl_sport.id }).to be true
+    end
+  end
+end 

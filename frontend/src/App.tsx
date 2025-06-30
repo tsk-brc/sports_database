@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './components/HomePage';
 import BaseballPage from './components/BaseballPage';
 import BasketballPage from './components/BasketballPage';
+import FootballPage from './components/FootballPage';
 import './App.css';
 
 function App() {
@@ -12,8 +13,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/baseball" element={<BaseballPage />} />
           <Route path="/basketball" element={<BasketballPage />} />
-          {/* 今後追加予定: NFL */}
-          {/* <Route path="/nfl" element={<FootballPage />} /> */}
+          <Route path="/football" element={<FootballPage />} />
         </Routes>
       </div>
     </Router>

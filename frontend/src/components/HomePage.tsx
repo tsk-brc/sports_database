@@ -14,9 +14,9 @@ const HomePage: React.FC = () => {
         <Link to="/basketball" className="sport-btn basketball">
           バスケットボール（NBA・B.LEAGUE）
         </Link>
-        <button className="sport-btn football" disabled>
+        <Link to="/football" className="sport-btn football">
           アメリカンフットボール（NFL）
-        </button>
+        </Link>
       </div>
     </div>
   );

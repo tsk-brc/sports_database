@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { HomeData, BaseballPlayerData, NBAPlayerData, Player } from '../types';
+import type { HomeData, BaseballPlayerData, NBAPlayerData, NFLPlayerData, Player } from '../types';
 
 const API_BASE_URL = 'http://localhost:3000';
 
@@ -41,6 +41,26 @@ export const nbaApi = {
   // NBAとB.LEAGUEの選手データを取得
   getBasketballData: async (): Promise<NBAPlayerData> => {
     const response = await api.get('/api/basketball');
+    return response.data;
+  },
+
+  // 特定の選手の詳細データを取得
+  getPlayerDetails: async (playerId: number): Promise<Player> => {
+    const response = await api.get(`/api/players/${playerId}`);
+    return response.data;
+  },
+
+  // 選手識別子で関連する選手を取得
+  getRelatedPlayers: async (playerIdentifier: string): Promise<Player[]> => {
+    const response = await api.get(`/api/players/related/${playerIdentifier}`);
+    return response.data;
+  },
+};
+
+export const nflApi = {
+  // NFLの選手データを取得
+  getFootballData: async (): Promise<NFLPlayerData> => {
+    const response = await api.get('/api/football');
     return response.data;
   },
 
