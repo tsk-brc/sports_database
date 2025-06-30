@@ -570,6 +570,75 @@ if mlb_ohtani && mlb_team_angels
   )
 end
 
+# NFL選手の年次記録
+nfl_player = Player.find_by(name: 'Tom Brady')
+nfl_team = Team.find_by(name: 'Tampa Bay Buccaneers')
+if nfl_player && nfl_team
+  YearlyRecord.create!(
+    player: nfl_player,
+    team: nfl_team,
+    sport: nfl,
+    year: 2023,
+    games_played: 17,
+    stats: {
+      'passing_yards' => 4200,
+      'passing_touchdowns' => 25,
+      'passing_interceptions' => 9,
+      'rushing_yards' => 50,
+      'rushing_touchdowns' => 1,
+      'fumbles' => 3,
+      'fumbles_lost' => 1
+    },
+    notes: 'Final season with Tampa Bay Buccaneers'
+  )
+end
+
+# NFL選手の年次記録（Patrick Mahomes）
+nfl_mahomes = Player.find_by(name: 'Patrick Mahomes')
+nfl_chiefs = Team.find_by(name: 'Kansas City Chiefs')
+if nfl_mahomes && nfl_chiefs
+  YearlyRecord.create!(
+    player: nfl_mahomes,
+    team: nfl_chiefs,
+    sport: nfl,
+    year: 2023,
+    games_played: 16,
+    stats: {
+      'passing_yards' => 4800,
+      'passing_touchdowns' => 35,
+      'passing_interceptions' => 12,
+      'rushing_yards' => 150,
+      'rushing_touchdowns' => 2,
+      'fumbles' => 2,
+      'fumbles_lost' => 1
+    },
+    notes: 'Super Bowl MVP season'
+  )
+end
+
+# NFL選手の年次記録（Aaron Rodgers）
+nfl_rodgers = Player.find_by(name: 'Aaron Rodgers')
+nfl_jets = Team.find_by(name: 'New York Jets')
+if nfl_rodgers && nfl_jets
+  YearlyRecord.create!(
+    player: nfl_rodgers,
+    team: nfl_jets,
+    sport: nfl,
+    year: 2023,
+    games_played: 1,
+    stats: {
+      'passing_yards' => 0,
+      'passing_touchdowns' => 0,
+      'passing_interceptions' => 0,
+      'rushing_yards' => 0,
+      'rushing_touchdowns' => 0,
+      'fumbles' => 0,
+      'fumbles_lost' => 0
+    },
+    notes: 'Injured in first game of the season'
+  )
+end
+
 puts "Created YearlyRecord data"
 
 puts "Database seeding completed successfully!"

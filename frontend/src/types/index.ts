@@ -134,3 +134,34 @@ export interface NBAStats {
   free_throw_percentage?: number;
   minutes_played?: number;
 }
+
+export interface NFLPlayerData {
+  players: Player[];
+  teams: Team[];
+  yearly_records: YearlyRecord[];
+  daily_records: DailyRecord[];
+}
+
+export interface NFLStats {
+  games_played?: number;
+  passing_yards?: number;
+  passing_touchdowns?: number;
+  passing_interceptions?: number;
+  rushing_yards?: number;
+  rushing_touchdowns?: number;
+  receiving_yards?: number;
+  receiving_touchdowns?: number;
+  tackles?: number;
+  sacks?: number;
+  interceptions?: number;
+  field_goals_made?: number;
+  field_goals_attempted?: number;
+  field_goal_percentage?: number;
+  extra_points_made?: number;
+  extra_points_attempted?: number;
+  punting_yards?: number;
+  punt_returns?: number;
+  kickoff_returns?: number;
+  fumbles?: number;
+  fumbles_lost?: number;
+}
