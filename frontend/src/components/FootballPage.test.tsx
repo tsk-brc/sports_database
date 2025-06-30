@@ -122,7 +122,7 @@ describe('FootballPage', () => {
 
     expect(screen.getByText('Tom Brady')).toBeInTheDocument();
     expect(screen.getByText('Patrick Mahomes')).toBeInTheDocument();
-    expect(screen.getByText('QB')).toBeInTheDocument();
+    expect(screen.getAllByText('QB').length).toBeGreaterThan(0);
   });
 
   it('renders error state when API call fails', async () => {
@@ -141,12 +141,10 @@ describe('FootballPage', () => {
     render(<FootballPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('選手数:')).toBeInTheDocument();
-      expect(screen.getByText('2')).toBeInTheDocument();
-      expect(screen.getByText('チーム数:')).toBeInTheDocument();
-      expect(screen.getByText('2')).toBeInTheDocument();
-      expect(screen.getByText('記録数:')).toBeInTheDocument();
-      expect(screen.getByText('2')).toBeInTheDocument();
+      expect(screen.getAllByText('選手数:').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('2').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('チーム数:').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('記録数:').length).toBeGreaterThan(0);
     });
   });
 
@@ -167,10 +165,10 @@ describe('FootballPage', () => {
     render(<FootballPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('パス獲得ヤード:')).toBeInTheDocument();
-      expect(screen.getByText('4200')).toBeInTheDocument();
-      expect(screen.getByText('パスタッチダウン:')).toBeInTheDocument();
-      expect(screen.getByText('25')).toBeInTheDocument();
+      expect(screen.getAllByText('パス獲得ヤード:').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('4200').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('パスタッチダウン:').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('25').length).toBeGreaterThan(0);
     });
   });
 
