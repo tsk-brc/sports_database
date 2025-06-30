@@ -16,7 +16,27 @@ MLB、NPB、NBA、NFLの選手・チーム・記録を管理するスポーツ�
 - Docker
 - Docker Compose
 
-### 初回セットアップ
+### 新品PCでのセットアップ
+
+```bash
+# 1. Dockerをインストール
+# macOS: https://docs.docker.com/desktop/install/mac-install/
+# Ubuntu: https://docs.docker.com/engine/install/ubuntu/
+# Windows: https://docs.docker.com/desktop/install/windows-install/
+
+# 2. リポジトリをクローン
+git clone <repository-url>
+cd sports_database
+
+# 3. ワンコマンドでセットアップ
+make setup
+
+# 4. アクセス
+# Backend API: http://localhost:3000
+# Frontend: http://localhost:5173
+```
+
+### 初回セットアップ（手動）
 
 ```bash
 # リポジトリをクローン
