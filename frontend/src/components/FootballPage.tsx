@@ -23,7 +23,9 @@ const FootballPage: React.FC = (): React.JSX.Element => {
   const [error, setError] = useState<string | null>(null);
   const [selectedConference, setSelectedConference] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [sortKey, setSortKey] = useState<'name' | 'passing_yards' | 'rushing_yards' | 'receiving_yards' | 'tackles'>('name');
+  const [sortKey, setSortKey] = useState<
+    'name' | 'passing_yards' | 'rushing_yards' | 'receiving_yards' | 'tackles'
+  >('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [periodType, setPeriodType] = useState<'all' | 'annual'>('annual');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -69,8 +71,7 @@ const FootballPage: React.FC = (): React.JSX.Element => {
   // 年度ごと or 全期間で表示するデータを作成
   let displayList:
     | { player: Player; record: YearlyRecord }[]
-    | { player: Player; sum: Record<string, StatValue>; records: YearlyRecord[] }[] =
-    [];
+    | { player: Player; sum: Record<string, StatValue>; records: YearlyRecord[] }[] = [];
   if (data) {
     if (periodType === 'annual') {
       // 年度ごと: 各年度ごとにカードを作成
@@ -185,24 +186,10 @@ const FootballPage: React.FC = (): React.JSX.Element => {
   };
 
   const renderStats = (stats: Record<string, StatValue>) => {
-    const passingStats = [
-      'passing_yards',
-      'passing_touchdowns',
-      'passing_interceptions',
-    ];
-    const rushingStats = [
-      'rushing_yards',
-      'rushing_touchdowns',
-    ];
-    const receivingStats = [
-      'receiving_yards',
-      'receiving_touchdowns',
-    ];
-    const defensiveStats = [
-      'tackles',
-      'sacks',
-      'interceptions',
-    ];
+    const passingStats = ['passing_yards', 'passing_touchdowns', 'passing_interceptions'];
+    const rushingStats = ['rushing_yards', 'rushing_touchdowns'];
+    const receivingStats = ['receiving_yards', 'receiving_touchdowns'];
+    const defensiveStats = ['tackles', 'sacks', 'interceptions'];
     const kickingStats = [
       'field_goals_made',
       'field_goals_attempted',
@@ -266,19 +253,24 @@ const FootballPage: React.FC = (): React.JSX.Element => {
         </div>
         <div className="card-content">
           {renderStats(record.stats)}
-          <button
-            className="expand-button"
-            onClick={() => toggleExpand(identifier)}
-          >
+          <button className="expand-button" onClick={() => toggleExpand(identifier)}>
             {expanded[identifier] ? '詳細を隠す' : '詳細を表示'}
           </button>
           {expanded[identifier] && (
             <div className="expanded-content">
               <div className="player-details">
-                <p><strong>身長:</strong> {player.height ? `${player.height}cm` : 'N/A'}</p>
-                <p><strong>体重:</strong> {player.weight ? `${player.weight}kg` : 'N/A'}</p>
-                <p><strong>誕生日:</strong> {new Date(player.birth_date).toLocaleDateString('ja-JP')}</p>
-                <p><strong>試合数:</strong> {record.games_played || 'N/A'}</p>
+                <p>
+                  <strong>身長:</strong> {player.height ? `${player.height}cm` : 'N/A'}
+                </p>
+                <p>
+                  <strong>体重:</strong> {player.weight ? `${player.weight}kg` : 'N/A'}
+                </p>
+                <p>
+                  <strong>誕生日:</strong> {new Date(player.birth_date).toLocaleDateString('ja-JP')}
+                </p>
+                <p>
+                  <strong>試合数:</strong> {record.games_played || 'N/A'}
+                </p>
               </div>
             </div>
           )}
@@ -306,19 +298,24 @@ const FootballPage: React.FC = (): React.JSX.Element => {
         </div>
         <div className="card-content">
           {renderStats(sum)}
-          <button
-            className="expand-button"
-            onClick={() => toggleExpand(identifier)}
-          >
+          <button className="expand-button" onClick={() => toggleExpand(identifier)}>
             {expanded[identifier] ? '詳細を隠す' : '詳細を表示'}
           </button>
           {expanded[identifier] && (
             <div className="expanded-content">
               <div className="player-details">
-                <p><strong>身長:</strong> {player.height ? `${player.height}cm` : 'N/A'}</p>
-                <p><strong>体重:</strong> {player.weight ? `${player.weight}kg` : 'N/A'}</p>
-                <p><strong>誕生日:</strong> {new Date(player.birth_date).toLocaleDateString('ja-JP')}</p>
-                <p><strong>総試合数:</strong> {sum.games_played || 'N/A'}</p>
+                <p>
+                  <strong>身長:</strong> {player.height ? `${player.height}cm` : 'N/A'}
+                </p>
+                <p>
+                  <strong>体重:</strong> {player.weight ? `${player.weight}kg` : 'N/A'}
+                </p>
+                <p>
+                  <strong>誕生日:</strong> {new Date(player.birth_date).toLocaleDateString('ja-JP')}
+                </p>
+                <p>
+                  <strong>総試合数:</strong> {sum.games_played || 'N/A'}
+                </p>
               </div>
               <div className="yearly-breakdown">
                 <h4>年度別統計</h4>
@@ -326,7 +323,9 @@ const FootballPage: React.FC = (): React.JSX.Element => {
                   const team = data?.teams.find((t) => t.id === record.team_id);
                   return (
                     <div key={record.id} className="yearly-record">
-                      <h5>{record.year} - {team?.name}</h5>
+                      <h5>
+                        {record.year} - {team?.name}
+                      </h5>
                       {renderStats(record.stats)}
                     </div>
                   );
@@ -354,19 +353,19 @@ const FootballPage: React.FC = (): React.JSX.Element => {
   return (
     <div className="football-page">
       <h1>NFL 選手統計</h1>
-      
+
       <div className="controls">
         <div className="control-group">
           <label>カンファレンス:</label>
           <Select
-            value={conferenceOptions.find(option => option.value === selectedConference)}
+            value={conferenceOptions.find((option) => option.value === selectedConference)}
             onChange={(option) => setSelectedConference(option?.value || 'all')}
             options={conferenceOptions}
             isSearchable={false}
             className="select-control"
           />
         </div>
-        
+
         <div className="control-group">
           <label>検索:</label>
           <input
@@ -377,34 +376,34 @@ const FootballPage: React.FC = (): React.JSX.Element => {
             className="search-input"
           />
         </div>
-        
+
         <div className="control-group">
           <label>ソート:</label>
           <Select
-            value={sortKeyOptions.find(option => option.value === sortKey)}
-            onChange={(option) => setSortKey(option?.value as any || 'name')}
+            value={sortKeyOptions.find((option) => option.value === sortKey)}
+            onChange={(option) => setSortKey((option?.value as any) || 'name')}
             options={sortKeyOptions}
             isSearchable={false}
             className="select-control"
           />
         </div>
-        
+
         <div className="control-group">
           <label>順序:</label>
           <Select
-            value={sortOrderOptions.find(option => option.value === sortOrder)}
-            onChange={(option) => setSortOrder(option?.value as any || 'desc')}
+            value={sortOrderOptions.find((option) => option.value === sortOrder)}
+            onChange={(option) => setSortOrder((option?.value as any) || 'desc')}
             options={sortOrderOptions}
             isSearchable={false}
             className="select-control"
           />
         </div>
-        
+
         <div className="control-group">
           <label>表示:</label>
           <Select
-            value={periodTypeOptions.find(option => option.value === periodType)}
-            onChange={(option) => setPeriodType(option?.value as any || 'annual')}
+            value={periodTypeOptions.find((option) => option.value === periodType)}
+            onChange={(option) => setPeriodType((option?.value as any) || 'annual')}
             options={periodTypeOptions}
             isSearchable={false}
             className="select-control"
@@ -431,17 +430,17 @@ const FootballPage: React.FC = (): React.JSX.Element => {
         {displayList.map((item) =>
           periodType === 'annual'
             ? renderAnnualCard(item as { player: Player; record: YearlyRecord })
-            : renderAllCard(item as { player: Player; sum: Record<string, StatValue>; records: YearlyRecord[] })
+            : renderAllCard(
+                item as { player: Player; sum: Record<string, StatValue>; records: YearlyRecord[] }
+              )
         )}
       </div>
 
       {displayList.length === 0 && (
-        <div className="no-results">
-          条件に一致する選手が見つかりませんでした。
-        </div>
+        <div className="no-results">条件に一致する選手が見つかりませんでした。</div>
       )}
     </div>
   );
 };
 
-export default FootballPage; 
+export default FootballPage;

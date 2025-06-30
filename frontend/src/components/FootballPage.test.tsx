@@ -24,8 +24,8 @@ describe('FootballPage', () => {
           id: 5,
           name: 'NFL',
           code: 'NFL',
-          description: 'National Football League'
-        }
+          description: 'National Football League',
+        },
       },
       {
         id: 2,
@@ -40,9 +40,9 @@ describe('FootballPage', () => {
           id: 5,
           name: 'NFL',
           code: 'NFL',
-          description: 'National Football League'
-        }
-      }
+          description: 'National Football League',
+        },
+      },
     ],
     teams: [
       {
@@ -51,7 +51,7 @@ describe('FootballPage', () => {
         league: 'NFL',
         conference: 'AFC',
         division: 'West',
-        sport_id: 5
+        sport_id: 5,
       },
       {
         id: 2,
@@ -59,8 +59,8 @@ describe('FootballPage', () => {
         league: 'NFL',
         conference: 'NFC',
         division: 'South',
-        sport_id: 5
-      }
+        sport_id: 5,
+      },
     ],
     yearly_records: [
       {
@@ -75,9 +75,9 @@ describe('FootballPage', () => {
           passing_touchdowns: 25,
           passing_interceptions: 9,
           rushing_yards: 50,
-          rushing_touchdowns: 1
+          rushing_touchdowns: 1,
         },
-        notes: null
+        notes: null,
       },
       {
         id: 2,
@@ -91,12 +91,12 @@ describe('FootballPage', () => {
           passing_touchdowns: 35,
           passing_interceptions: 12,
           rushing_yards: 150,
-          rushing_touchdowns: 2
+          rushing_touchdowns: 2,
         },
-        notes: null
-      }
+        notes: null,
+      },
     ],
-    daily_records: []
+    daily_records: [],
   };
 
   beforeEach(() => {
@@ -105,21 +105,21 @@ describe('FootballPage', () => {
 
   it('renders loading state initially', () => {
     mockNflApi.getFootballData.mockImplementation(() => new Promise(() => {}));
-    
+
     render(<FootballPage />);
-    
+
     expect(screen.getByText('データを読み込み中...')).toBeInTheDocument();
   });
 
   it('renders football data when API call succeeds', async () => {
     mockNflApi.getFootballData.mockResolvedValue(mockFootballData);
-    
+
     render(<FootballPage />);
-    
+
     await waitFor(() => {
       expect(screen.getByText('NFL 選手統計')).toBeInTheDocument();
     });
-    
+
     expect(screen.getByText('Tom Brady')).toBeInTheDocument();
     expect(screen.getByText('Patrick Mahomes')).toBeInTheDocument();
     expect(screen.getByText('QB')).toBeInTheDocument();
@@ -127,9 +127,9 @@ describe('FootballPage', () => {
 
   it('renders error state when API call fails', async () => {
     mockNflApi.getFootballData.mockRejectedValue(new Error('API Error'));
-    
+
     render(<FootballPage />);
-    
+
     await waitFor(() => {
       expect(screen.getByText('データの取得に失敗しました')).toBeInTheDocument();
     });
@@ -137,9 +137,9 @@ describe('FootballPage', () => {
 
   it('displays correct statistics summary', async () => {
     mockNflApi.getFootballData.mockResolvedValue(mockFootballData);
-    
+
     render(<FootballPage />);
-    
+
     await waitFor(() => {
       expect(screen.getByText('選手数:')).toBeInTheDocument();
       expect(screen.getByText('2')).toBeInTheDocument();
@@ -152,9 +152,9 @@ describe('FootballPage', () => {
 
   it('filters players by conference', async () => {
     mockNflApi.getFootballData.mockResolvedValue(mockFootballData);
-    
+
     render(<FootballPage />);
-    
+
     await waitFor(() => {
       expect(screen.getByText('Tom Brady')).toBeInTheDocument();
       expect(screen.getByText('Patrick Mahomes')).toBeInTheDocument();
@@ -163,9 +163,9 @@ describe('FootballPage', () => {
 
   it('displays player statistics correctly', async () => {
     mockNflApi.getFootballData.mockResolvedValue(mockFootballData);
-    
+
     render(<FootballPage />);
-    
+
     await waitFor(() => {
       expect(screen.getByText('パス獲得ヤード:')).toBeInTheDocument();
       expect(screen.getByText('4200')).toBeInTheDocument();
@@ -178,13 +178,13 @@ describe('FootballPage', () => {
     mockNflApi.getFootballData.mockResolvedValue({
       ...mockFootballData,
       players: [],
-      yearly_records: []
+      yearly_records: [],
     });
-    
+
     render(<FootballPage />);
-    
+
     await waitFor(() => {
       expect(screen.getByText('条件に一致する選手が見つかりませんでした。')).toBeInTheDocument();
     });
   });
-}); 
+});

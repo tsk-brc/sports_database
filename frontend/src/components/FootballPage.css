@@ -87,7 +87,9 @@
   border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .player-card:hover {
@@ -260,26 +262,26 @@
   .football-page {
     padding: 10px;
   }
-  
+
   .controls {
     flex-direction: column;
     gap: 15px;
   }
-  
+
   .control-group {
     min-width: auto;
   }
-  
+
   .players-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .stats-summary {
     flex-direction: column;
     gap: 20px;
   }
-  
+
   .stat-grid {
     grid-template-columns: 1fr;
   }
-} 
+}
