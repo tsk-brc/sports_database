@@ -481,10 +481,10 @@ const BaseballPage: React.FC = (): React.JSX.Element => {
       </div>
       <div className="stats-summary">
         <div className="stat-item">
-          <span className="stat-number">{displayList.length}</span>
           <span className="stat-label">
             {periodType === 'annual' ? '年度別成績数' : 'ユニーク選手'}
           </span>
+          <span className="stat-number">{displayList.length}</span>
         </div>
       </div>
       <div className="players-grid">
