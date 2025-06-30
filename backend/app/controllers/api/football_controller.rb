@@ -10,15 +10,19 @@ class Api::FootballController < ApplicationController
                    .order(:name)
 
     # チームデータを取得
-    teams = Team.where(sport: nfl).order(:league, :conference, :name)
+    teams = Team.joins(:sport)
+                .where(sports: { code: 'NFL' })
+                .order(:league, :conference, :name)
 
     # 年次記録を取得
-    yearly_records = YearlyRecord.where(sport: nfl)
+    yearly_records = YearlyRecord.joins(:sport)
+                                .where(sports: { code: 'NFL' })
                                 .includes(:player, :team)
                                 .order(year: :desc)
 
     # 日次記録を取得
-    daily_records = DailyRecord.where(sport: nfl)
+    daily_records = DailyRecord.joins(:sport)
+                              .where(sports: { code: 'NFL' })
                               .includes(:player, :team)
                               .order(game_date: :desc)
                               .limit(100) # 最新100件に制限
