@@ -23,6 +23,13 @@ class Player < ApplicationRecord
 
   # メソッド
   def current_team
+    # 既にeager loadedされている場合はそれを使用
+    if player_teams.loaded?
+      current_player_team = player_teams.find { |pt| pt.current? }
+      return current_player_team&.team
+    end
+
+    # そうでなければクエリを実行
     player_teams.joins(:team).where('player_teams.end_date IS NULL OR player_teams.end_date >= ?', Time.current).first&.team
   end
 
@@ -67,16 +74,20 @@ class Player < ApplicationRecord
   # 同じ選手の他のスポーツでの記録を取得
   def related_players
     return [] unless player_identifier
-    Player.where(player_identifier: player_identifier).where.not(id: id)
+    Player.where(player_identifier: player_identifier).where.not(id: id).includes(:sport)
   end
 
-  # 全スポーツでの通算成績を取得
+  # 全スポーツでの通算成績を取得（最適化版）
   def cross_sport_career_stats
     return {} unless player_identifier
-    related_players = Player.where(player_identifier: player_identifier)
+
+    # 一度のクエリで関連する選手とその年次記録を取得
+    related_players_with_records = Player.where(player_identifier: player_identifier)
+                                        .includes(:sport, yearly_records: :sport)
+
     stats = {}
 
-    related_players.each do |player|
+    related_players_with_records.each do |player|
       player.yearly_records.each do |record|
         year = record.year
         stats[year] ||= {}

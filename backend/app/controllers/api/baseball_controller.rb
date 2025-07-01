@@ -1,9 +1,5 @@
 class Api::BaseballController < ApplicationController
   def index
-    # MLBとNPBのスポーツを取得
-    mlb = Sport.find_by(code: 'MLB')
-    npb = Sport.find_by(code: 'NPB')
-
     # 選手データを取得（関連する選手情報も含める）
     players = Player.joins(:sport)
                    .where(sports: { code: [ 'MLB', 'NPB' ] })
@@ -11,15 +7,19 @@ class Api::BaseballController < ApplicationController
                    .order(:name)
 
     # チームデータを取得
-    teams = Team.where(sport: [ mlb, npb ]).order(:league, :conference, :name)
+    teams = Team.joins(:sport)
+                .where(sports: { code: [ 'MLB', 'NPB' ] })
+                .order(:league, :conference, :name)
 
     # 年次記録を取得
-    yearly_records = YearlyRecord.where(sport: [ mlb, npb ])
+    yearly_records = YearlyRecord.joins(:sport)
+                                .where(sports: { code: [ 'MLB', 'NPB' ] })
                                 .includes(:player, :team)
                                 .order(year: :desc)
 
     # 日次記録を取得
-    daily_records = DailyRecord.where(sport: [ mlb, npb ])
+    daily_records = DailyRecord.joins(:sport)
+                              .where(sports: { code: [ 'MLB', 'NPB' ] })
                               .includes(:player, :team)
                               .order(game_date: :desc)
                               .limit(100) # 最新100件に制限
