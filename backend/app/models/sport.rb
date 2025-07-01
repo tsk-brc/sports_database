@@ -30,6 +30,17 @@ class Sport < ApplicationRecord
         offense: %w(passing_yards passing_attempts passing_completions passing_touchdowns interceptions rushing_yards rushing_attempts rushing_touchdowns),
         defense: %w(tackles sacks interceptions fumbles_forced fumbles_recovered),
       }
+    when 'ATP', 'WTA'
+      {
+        matches: %w(matches_played matches_won matches_lost win_percentage),
+        sets: %w(sets_won sets_lost),
+        games: %w(games_won games_lost),
+        serving: %w(aces double_faults first_serve_percentage first_serve_points_won second_serve_points_won),
+        returning: %w(break_points_converted break_points_faced break_point_conversion_rate),
+        games_detail: %w(service_games_won return_games_won),
+        tiebreaks: %w(tiebreaks_won tiebreaks_lost),
+        achievements: %w(titles finals_reached ranking_points atp_ranking wta_ranking),
+      }
     else
       {}
     end
@@ -46,6 +57,10 @@ class Sport < ApplicationRecord
 
   def football?
     [ 'NFL' ].include?(code)
+  end
+
+  def tennis?
+    [ 'ATP', 'WTA' ].include?(code)
   end
 
   # 競技ごとの計算メソッド
@@ -92,6 +107,20 @@ class Sport < ApplicationRecord
         int_pct = stats['interceptions'].to_f / stats['passing_attempts']
 
         ((yards_per_attempt * 0.25) + (completion_pct * 100) + (td_pct * 20) - (int_pct * 25)).round(1)
+      end
+    when 'ATP', 'WTA'
+      case stat_type
+      when 'win_percentage'
+        return 0.0 if stats['matches_played'].nil? || stats['matches_played'].zero?
+        (stats['matches_won'].to_f / stats['matches_played'] * 100).round(1)
+      when 'break_point_conversion_rate'
+        return 0.0 if stats['break_points_faced'].nil? || stats['break_points_faced'].zero?
+        (stats['break_points_converted'].to_f / stats['break_points_faced'] * 100).round(1)
+      when 'first_serve_percentage'
+        return 0.0 if stats['first_serve_points_won'].nil? || stats['second_serve_points_won'].nil?
+        total_serves = stats['first_serve_points_won'].to_i + stats['second_serve_points_won'].to_i
+        return 0.0 if total_serves.zero?
+        (stats['first_serve_points_won'].to_f / total_serves * 100).round(1)
       end
     end
   end

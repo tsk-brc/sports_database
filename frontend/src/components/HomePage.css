@@ -425,10 +425,18 @@
 }
 
 .sport-btn.football {
-  background: linear-gradient(90deg, #ff512f 0%, #dd2476 100%);
+  background: linear-gradient(135deg, #8b4513 0%, #a0522d 100%);
 }
 .sport-btn.football:hover:not(:disabled) {
-  background: linear-gradient(90deg, #ff512f 0%, #ff512f 100%);
+  background: linear-gradient(135deg, #a0522d 0%, #8b4513 100%);
+}
+
+.sport-btn.tennis {
+  background: linear-gradient(135deg, #90ee90 0%, #32cd32 100%);
+}
+
+.sport-btn.tennis:hover:not(:disabled) {
+  background: linear-gradient(135deg, #32cd32 0%, #90ee90 100%);
 }
 
 @media (max-width: 600px) {
