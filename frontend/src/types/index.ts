@@ -165,3 +165,38 @@ export interface NFLStats {
   fumbles?: number;
   fumbles_lost?: number;
 }
+
+export interface TennisPlayerData {
+  players: Player[];
+  teams: Team[];
+  yearly_records: YearlyRecord[];
+  daily_records: DailyRecord[];
+}
+
+export interface TennisStats {
+  matches_played?: number;
+  matches_won?: number;
+  matches_lost?: number;
+  win_percentage?: number;
+  sets_won?: number;
+  sets_lost?: number;
+  games_won?: number;
+  games_lost?: number;
+  aces?: number;
+  double_faults?: number;
+  first_serve_percentage?: number;
+  first_serve_points_won?: number;
+  second_serve_points_won?: number;
+  break_points_converted?: number;
+  break_points_faced?: number;
+  break_point_conversion_rate?: number;
+  service_games_won?: number;
+  return_games_won?: number;
+  tiebreaks_won?: number;
+  tiebreaks_lost?: number;
+  titles?: number;
+  finals_reached?: number;
+  ranking_points?: number;
+  atp_ranking?: number;
+  wta_ranking?: number;
+}

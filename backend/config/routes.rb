@@ -17,6 +17,7 @@ Rails.application.routes.draw do
     get 'baseball', to: 'baseball#index'
     get 'basketball', to: 'basketball#index'
     get 'football', to: 'football#index'
+    get 'tennis', to: 'tennis#index'
     resources :players, only: [:show, :index] do
       collection do
         get 'related/:identifier', to: 'players#related'

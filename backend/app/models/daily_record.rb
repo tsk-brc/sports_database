@@ -50,6 +50,11 @@ class DailyRecord < ApplicationRecord
     stats.slice(*sport.stat_fields[:offense], *sport.stat_fields[:defense])
   end
 
+  def tennis_stats
+    return {} unless sport.tennis?
+    stats.slice(*sport.stat_fields.values.flatten)
+  end
+
   # 統計値の取得
   def get_stat(key)
     stats[key.to_s]

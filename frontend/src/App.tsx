@@ -3,6 +3,7 @@ import HomePage from './components/HomePage';
 import BaseballPage from './components/BaseballPage';
 import BasketballPage from './components/BasketballPage';
 import FootballPage from './components/FootballPage';
+import TennisPage from './components/TennisPage';
 import './App.css';
 
 function App() {
@@ -14,6 +15,7 @@ function App() {
           <Route path="/baseball" element={<BaseballPage />} />
           <Route path="/basketball" element={<BasketballPage />} />
           <Route path="/football" element={<FootballPage />} />
+          <Route path="/tennis" element={<TennisPage />} />
         </Routes>
       </div>
     </Router>

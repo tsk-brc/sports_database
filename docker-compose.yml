@@ -22,6 +22,7 @@ services:
     command: bash -c "cd backend && rm -f tmp/pids/server.pid && ./docker-entrypoint.sh"
     volumes:
       - ./backend:/app/backend
+      - ./backend/spec:/app/spec
     ports:
       - "3000:3000"
     environment:
