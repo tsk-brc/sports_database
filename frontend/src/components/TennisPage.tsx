@@ -3,14 +3,14 @@
  *
  * This component displays ATP & WTA tennis player data with the following features:
  * - No artificial limits on data display (removed 100-item limit)
- * - Virtual scrolling for optimal performance with large datasets
+ * - Dynamic height virtual scrolling for optimal performance with large datasets
  * - Filtering by league (ATP/WTA)
  * - Search functionality
  * - Sorting by various statistics
  * - Annual and all-time period views
  *
  * Performance optimizations:
- * - Virtual scrolling renders only visible items
+ * - Dynamic height virtual scrolling renders only visible items
  * - Memoized calculations for filtering and sorting
  * - Efficient data processing with useMemo and useCallback
  */
@@ -34,8 +34,19 @@ const sumStats = (
 };
 
 // 仮想スクロール用の設定
-const ITEM_HEIGHT = 400; // 各カードの推定高さ
-const WINDOW_SIZE = 10; // 一度にレンダリングするアイテム数
+const ESTIMATED_ITEM_HEIGHT = 400; // 初期推定高さ
+const WINDOW_SIZE = 15; // 一度にレンダリングするアイテム数（余裕を持って増加）
+
+// 仮想スクロール用の型定義
+type VirtualItem<T> = T & { index: number };
+
+type AnnualItem = { player: Player; record: YearlyRecord };
+type AllItem = { player: Player; sum: Record<string, number>; records: YearlyRecord[] };
+
+// 高さ管理用の型
+type HeightCache = {
+  [key: string]: number;
+};
 
 const TennisPage: React.FC = () => {
   const [data, setData] = useState<TennisPlayerData | null>(null);
@@ -49,7 +60,9 @@ const TennisPage: React.FC = () => {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [isPending, startTransition] = useTransition();
   const [scrollTop, setScrollTop] = useState(0);
+  const [heightCache, setHeightCache] = useState<HeightCache>({});
   const containerRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   useEffect(() => {
     const fetchData = async () => {
@@ -66,6 +79,44 @@ const TennisPage: React.FC = () => {
     };
     fetchData();
   }, []);
+
+  // 高さキャッシュを更新する関数
+  const updateHeightCache = useCallback((key: string, height: number) => {
+    setHeightCache((prev) => {
+      if (prev[key] !== height) {
+        return { ...prev, [key]: height };
+      }
+      return prev;
+    });
+  }, []);
+
+  // アイテムの高さを取得する関数
+  const getItemHeight = useCallback(
+    (index: number, item: any): number => {
+      const key =
+        periodType === 'annual'
+          ? `${item.player.player_identifier || item.player.id}_${item.record.year}_${index}`
+          : `${item.player.player_identifier || item.player.id}_all_${index}`;
+
+      return heightCache[key] || ESTIMATED_ITEM_HEIGHT;
+    },
+    [heightCache, periodType]
+  );
+
+  // アイテムの累積高さを計算する関数
+  const getCumulativeHeight = useCallback(
+    (index: number, list: any[]): number => {
+      let totalHeight = 0;
+      for (let i = 0; i < index; i++) {
+        const item = list[i];
+        if (item) {
+          totalHeight += getItemHeight(i, item);
+        }
+      }
+      return totalHeight;
+    },
+    [getItemHeight]
+  );
 
   // プルダウン用オプション（メモ化）
   const leagueOptions = useMemo(
@@ -162,18 +213,47 @@ const TennisPage: React.FC = () => {
     return sorted;
   }, [data, selectedLeague, searchTerm, sortKey, sortOrder, periodType]);
 
-  // 仮想スクロール用の表示アイテムを計算
+  // 仮想スクロール用の表示アイテムを計算（動的高さ対応）
   const visibleItems = useMemo(() => {
     if (!displayList.length) return [];
 
-    const startIndex = Math.floor(scrollTop / ITEM_HEIGHT);
-    const endIndex = Math.min(startIndex + WINDOW_SIZE, displayList.length);
+    // スクロール位置から表示開始インデックスを計算
+    let startIndex = 0;
+    let cumulativeHeight = 0;
+
+    for (let i = 0; i < displayList.length; i++) {
+      const itemHeight = getItemHeight(i, displayList[i]);
+      if (cumulativeHeight + itemHeight > scrollTop) {
+        startIndex = i;
+        break;
+      }
+      cumulativeHeight += itemHeight;
+    }
+
+    // 表示終了インデックスを計算
+    const containerHeight = 600; // コンテナの高さ
+    let endIndex = startIndex;
+    cumulativeHeight = getCumulativeHeight(startIndex, displayList);
+
+    for (let i = startIndex; i < displayList.length; i++) {
+      const itemHeight = getItemHeight(i, displayList[i]);
+      if (cumulativeHeight > scrollTop + containerHeight + 200) {
+        // 余裕を持って
+        break;
+      }
+      endIndex = i + 1;
+      cumulativeHeight += itemHeight;
+    }
+
+    // 最小表示数を保証
+    endIndex = Math.max(endIndex, startIndex + WINDOW_SIZE);
+    endIndex = Math.min(endIndex, displayList.length);
 
     return displayList.slice(startIndex, endIndex).map((item, index) => ({
       ...item,
       index: startIndex + index,
     }));
-  }, [displayList, scrollTop]);
+  }, [displayList, scrollTop, getItemHeight, getCumulativeHeight]);
 
   // スクロールハンドラー
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
@@ -181,14 +261,45 @@ const TennisPage: React.FC = () => {
     setScrollTop(scrollTop);
   }, []);
 
-  // コンテナの高さを計算
+  // コンテナの高さを計算（動的高さ対応）
   const containerHeight = useMemo(() => {
-    return displayList.length * ITEM_HEIGHT;
-  }, [displayList.length]);
+    if (!displayList.length) return 0;
+
+    let totalHeight = 0;
+    for (let i = 0; i < displayList.length; i++) {
+      totalHeight += getItemHeight(i, displayList[i]);
+    }
+    return totalHeight;
+  }, [displayList, getItemHeight]);
 
   const toggleExpand = useCallback((identifier: string) => {
     setExpanded((prev) => ({ ...prev, [identifier]: !prev[identifier] }));
   }, []);
+
+  // アイテムの高さを測定する関数
+  const measureItemHeight = useCallback(
+    (key: string, element: HTMLDivElement | null) => {
+      if (element) {
+        const height = element.getBoundingClientRect().height;
+        updateHeightCache(key, height);
+      }
+    },
+    [updateHeightCache]
+  );
+
+  // アイテムのrefを設定する関数
+  const setItemRef = useCallback(
+    (key: string, element: HTMLDivElement | null) => {
+      itemRefs.current[key] = element;
+      if (element) {
+        // 次のフレームで高さを測定（レンダリング完了後）
+        requestAnimationFrame(() => {
+          measureItemHeight(key, element);
+        });
+      }
+    },
+    [measureItemHeight]
+  );
 
   const getStatLabel = useCallback((stat: string): string => {
     const labels: Record<string, string> = {
@@ -257,11 +368,10 @@ const TennisPage: React.FC = () => {
 
   // 年度ごとモードのカード（メモ化）
   const renderAnnualCard = useCallback(
-    (item: { player: Player; record: YearlyRecord }) => {
+    (item: VirtualItem<AnnualItem>) => {
       const { player, record } = item;
-      const identifier = `${player.player_identifier || player.id}_${record.year}`;
       return (
-        <div key={identifier} className="player-card" role="article">
+        <div className="player-card" role="article">
           <div className="player-header">
             <h3 className="player-name">{player.name}</h3>
           </div>
@@ -312,12 +422,12 @@ const TennisPage: React.FC = () => {
 
   // 全期間モードのカード（メモ化）
   const renderAllCard = useCallback(
-    (item: { player: Player; sum: Record<string, number>; records: YearlyRecord[] }) => {
+    (item: VirtualItem<AllItem>) => {
       const { player, sum, records } = item;
       const identifier = player.player_identifier || `single_${player.id}`;
       const isExpanded = expanded[identifier];
       return (
-        <div key={identifier} className="player-card" role="article">
+        <div className="player-card" role="article">
           <div className="player-header">
             <h3 className="player-name">{player.name}</h3>
           </div>
@@ -506,7 +616,7 @@ const TennisPage: React.FC = () => {
         </div>
         {displayList.length > 100 && (
           <div className="stat-item">
-            <span className="stat-label">仮想スクロール</span>
+            <span className="stat-label">動的高さ仮想スクロール</span>
             <span className="stat-number">有効</span>
           </div>
         )}
@@ -514,7 +624,7 @@ const TennisPage: React.FC = () => {
 
       {displayList.length > 1000 && (
         <div className="performance-notice">
-          <p>大量のデータを処理中です。仮想スクロールにより最適化されています。</p>
+          <p>大量のデータを処理中です。動的高さ仮想スクロールにより最適化されています。</p>
         </div>
       )}
 
@@ -530,27 +640,27 @@ const TennisPage: React.FC = () => {
       >
         <div style={{ height: containerHeight, position: 'relative' }}>
           {visibleItems.map((item) => {
-            const top = item.index * ITEM_HEIGHT;
+            const top = getCumulativeHeight(item.index, displayList);
+            // 安定したキーを生成
+            const stableKey =
+              periodType === 'annual'
+                ? `${item.player.player_identifier || item.player.id}_${item.record.year}_${item.index}`
+                : `${item.player.player_identifier || item.player.id}_all_${item.index}`;
+
             return (
               <div
-                key={item.index}
+                key={stableKey}
+                ref={(element) => setItemRef(stableKey, element)}
                 style={{
                   position: 'absolute',
                   top: top,
                   left: 0,
                   right: 0,
-                  height: ITEM_HEIGHT,
                 }}
               >
                 {periodType === 'annual'
-                  ? renderAnnualCard(item as { player: Player; record: YearlyRecord })
-                  : renderAllCard(
-                      item as {
-                        player: Player;
-                        sum: Record<string, number>;
-                        records: YearlyRecord[];
-                      }
-                    )}
+                  ? renderAnnualCard(item as VirtualItem<AnnualItem>)
+                  : renderAllCard(item as VirtualItem<AllItem>)}
               </div>
             );
           })}

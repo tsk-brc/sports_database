@@ -1,7 +1,7 @@
 class Api::TennisController < ApplicationController
   def index
     # キャッシュキーを設定（データが変更されない限りキャッシュを使用）
-    cache_key = "tennis_data_#{Player.maximum(:updated_at)&.to_i}_#{YearlyRecord.maximum(:updated_at)&.to_i}"
+    cache_key = "tennis_data_#{Player.maximum(:updated_at)&.to_i}_#{YearlyRecord.maximum(:updated_at)&.to_i}_#{Team.maximum(:updated_at)&.to_i}_#{DailyRecord.maximum(:updated_at)&.to_i}"
 
     tennis_data = Rails.cache.fetch(cache_key, expires_in: 5.minutes) do
       # ATPとWTAのスポーツを取得
@@ -35,7 +35,7 @@ class Api::TennisController < ApplicationController
 
       # PlayerTeamデータを一括取得（現在のチーム情報用）
       current_player_teams = PlayerTeam.includes(:team)
-                                      .where('end_date IS NULL OR end_date >= ?', Time.zone.today)
+                                      .where('end_date IS NULL OR end_date >= ?', Time.zone.now)
                                       .order(:player_id, :start_date)
 
       # 選手データを効率的に処理
