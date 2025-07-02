@@ -110,9 +110,16 @@
 }
 
 .players-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  display: block;
   gap: 20px;
+  will-change: scroll-position;
+  -webkit-overflow-scrolling: touch;
+  padding: 0;
+  margin: 0;
+}
+
+.players-grid > div {
+  contain: layout style paint;
 }
 
 .player-card {
@@ -124,6 +131,11 @@
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
+  contain: layout style paint;
+  will-change: transform;
+  margin-bottom: 20px;
+  height: calc(100% - 20px);
+  box-sizing: border-box;
 }
 
 .player-card:hover {
@@ -335,6 +347,22 @@
   border: 1px solid #e1e5e9;
 }
 
+.performance-notice {
+  text-align: center;
+  padding: 15px;
+  margin-bottom: 20px;
+  background: #e3f2fd;
+  border: 1px solid #2196f3;
+  border-radius: 8px;
+  color: #1976d2;
+  font-size: 0.9rem;
+}
+
+.performance-notice p {
+  margin: 0;
+  font-weight: 500;
+}
+
 .expand-btn {
   width: 100%;
   padding: 12px;
@@ -388,11 +416,18 @@
 
   .controls {
     flex-direction: column;
-    align-items: stretch;
+    gap: 12px;
+  }
+
+  .filter-section,
+  .search-section,
+  .sort-section,
+  .period-section {
+    width: 100%;
   }
 
   .players-grid {
-    grid-template-columns: 1fr;
+    height: 500px;
   }
 
   .stats-summary {
@@ -425,4 +460,78 @@
   .player-name {
     font-size: 1.2rem;
   }
+}
+
+/* ローディング状態の改善 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 400px;
+  gap: 16px;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loading-text {
+  font-size: 16px;
+  color: #666;
+  font-weight: 500;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* フィルタリング中のインジケーター */
+.pending-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
+  margin: 8px 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.pending-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* 仮想化の最適化 */
+.players-grid {
+  will-change: scroll-position;
+  -webkit-overflow-scrolling: touch;
+}
+
+.players-grid > div {
+  contain: layout style paint;
+}
+
+/* パフォーマンス最適化 */
+.player-card {
+  contain: layout style paint;
+  will-change: transform;
 }

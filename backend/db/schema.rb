@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_06_27_062336) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_03_003551) do
   create_table "daily_records", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.bigint "team_id", null: false
@@ -23,6 +23,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_27_062336) do
     t.index ["game_date"], name: "index_daily_records_on_game_date"
     t.index ["player_id", "team_id", "sport_id", "game_date"], name: "index_daily_records_on_player_team_sport_date", unique: true
     t.index ["player_id"], name: "index_daily_records_on_player_id"
+    t.index ["sport_id", "game_date", "player_id"], name: "index_daily_records_on_sport_date_player"
+    t.index ["sport_id", "game_date"], name: "index_daily_records_on_sport_id_and_game_date"
     t.index ["sport_id"], name: "index_daily_records_on_sport_id"
     t.index ["team_id"], name: "index_daily_records_on_team_id"
   end
@@ -35,6 +37,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_27_062336) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["end_date"], name: "index_player_teams_on_end_date"
+    t.index ["player_id", "end_date", "start_date"], name: "index_player_teams_on_player_dates_tennis"
+    t.index ["player_id", "start_date", "end_date"], name: "index_player_teams_on_player_and_dates"
     t.index ["player_id", "team_id", "start_date"], name: "index_player_teams_on_player_id_and_team_id_and_start_date", unique: true
     t.index ["player_id"], name: "index_player_teams_on_player_id"
     t.index ["start_date"], name: "index_player_teams_on_start_date"
@@ -97,6 +101,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_27_062336) do
     t.datetime "updated_at", null: false
     t.index ["player_id", "team_id", "sport_id", "year"], name: "index_yearly_records_on_player_team_sport_year", unique: true
     t.index ["player_id"], name: "index_yearly_records_on_player_id"
+    t.index ["sport_id", "year", "player_id"], name: "index_yearly_records_on_sport_year_player"
+    t.index ["sport_id", "year"], name: "index_yearly_records_on_sport_id_and_year"
     t.index ["sport_id"], name: "index_yearly_records_on_sport_id"
     t.index ["team_id"], name: "index_yearly_records_on_team_id"
     t.index ["year"], name: "index_yearly_records_on_year"

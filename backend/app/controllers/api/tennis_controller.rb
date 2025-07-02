@@ -1,47 +1,72 @@
 class Api::TennisController < ApplicationController
   def index
-    # ATPとWTAのスポーツを取得
-    atp = Sport.find_by(code: 'ATP')
-    wta = Sport.find_by(code: 'WTA')
+    # キャッシュキーを設定（データが変更されない限りキャッシュを使用）
+    cache_key = "tennis_data_#{Player.maximum(:updated_at)&.to_i}_#{YearlyRecord.maximum(:updated_at)&.to_i}_#{Team.maximum(:updated_at)&.to_i}_#{DailyRecord.maximum(:updated_at)&.to_i}"
 
-    # 選手データを取得（関連する選手情報も含める）
-    players = Player.joins(:sport)
-                   .where(sports: { code: [ 'ATP', 'WTA' ] })
-                   .includes(:sport)
-                   .order(:name)
+    tennis_data = Rails.cache.fetch(cache_key, expires_in: 5.minutes) do
+      # ATPとWTAのスポーツを取得
+      atp = Sport.find_by(code: 'ATP')
+      wta = Sport.find_by(code: 'WTA')
 
-    # チームデータを取得
-    teams = Team.joins(:sport)
-                .where(sports: { code: [ 'ATP', 'WTA' ] })
-                .order(:league, :conference, :name)
+      # 選手データを一括取得（関連データも含める）
+      players = Player.joins(:sport)
+                     .where(sports: { code: [ 'ATP', 'WTA' ] })
+                     .includes(:sport, :player_teams, :teams)
+                     .order(:name)
 
-    # 年次記録を取得
-    yearly_records = YearlyRecord.joins(:sport)
+      # チームデータを一括取得
+      teams = Team.joins(:sport)
+                  .where(sports: { code: [ 'ATP', 'WTA' ] })
+                  .order(:league, :conference, :name)
+
+      # 年次記録を一括取得（すべての年度データを取得）
+      # Note: Removed 3-year limit to allow access to all historical data
+      yearly_records = YearlyRecord.joins(:sport)
+                                  .where(sports: { code: [ 'ATP', 'WTA' ] })
+                                  .includes(:player, :team)
+                                  .order(year: :desc)
+
+      # 日次記録を一括取得（最新30件に制限）
+      daily_records = DailyRecord.joins(:sport)
                                 .where(sports: { code: [ 'ATP', 'WTA' ] })
                                 .includes(:player, :team)
-                                .order(year: :desc)
+                                .order(game_date: :desc)
+                                .limit(30)
 
-    # 日次記録を取得
-    daily_records = DailyRecord.joins(:sport)
-                              .where(sports: { code: [ 'ATP', 'WTA' ] })
-                              .includes(:player, :team)
-                              .order(game_date: :desc)
-                              .limit(100) # 最新100件に制限
+      # PlayerTeamデータを一括取得（現在のチーム情報用）
+      current_player_teams = PlayerTeam.includes(:team)
+                                      .where('end_date IS NULL OR end_date >= ?', Time.zone.now)
+                                      .order(:player_id, :start_date)
 
-    # 選手データに現在のチーム情報を追加
-    players_with_teams = players.map do |player|
-      player_data = player.as_json(include: [ :sport ])
-      player_data['current_team'] = player.current_team&.as_json
-      player_data['related_players'] = player.related_players.as_json(include: [ :sport ])
-      player_data['cross_sport_career_stats'] = player.cross_sport_career_stats
-      player_data
+      # 選手データを効率的に処理
+      players_with_teams = players.map do |player|
+        player_data = player.as_json(include: [ :sport ])
+
+        # 現在のチームを効率的に取得（メモリ内で検索）
+        current_team = current_player_teams.find { |pt| pt.player_id == player.id }&.team
+        player_data['current_team'] = current_team&.as_json
+
+        # 関連選手の検索を削除（パフォーマンス向上のため）
+        player_data['related_players'] = []
+
+        # クロススポート統計を削除
+        player_data['cross_sport_career_stats'] = {
+          total_matches: 0,
+          total_wins: 0,
+          total_titles: 0,
+        }
+
+        player_data
+      end
+
+      {
+        players: players_with_teams,
+        teams: teams.as_json,
+        yearly_records: yearly_records.as_json(include: [ :player, :team ]),
+        daily_records: daily_records.as_json(include: [ :player, :team ]),
+      }
     end
 
-    render json: {
-      players: players_with_teams,
-      teams: teams.as_json,
-      yearly_records: yearly_records.as_json(include: [ :player, :team ]),
-      daily_records: daily_records.as_json(include: [ :player, :team ]),
-    }
+    render json: tennis_data
   end
 end
