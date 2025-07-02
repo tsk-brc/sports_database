@@ -1,18 +1,42 @@
 FactoryBot.define do
   factory :yearly_record do
-    association :player
-    association :team
     association :sport
     year { Time.current.year }
     games_played { 0 }
     stats { {} }
 
-    before(:create) do |record|
-      # Ensure player and team are from the same sport by creating new associations if needed
-      # This avoids mutating existing records and maintains test isolation
-      record.player = FactoryBot.create(:player, sport: record.sport) unless record.player.sport_id == record.sport.id
+    # Create player and team associations that match the sport
+    # Only create these if they're not explicitly provided
+    transient do
+      explicit_player { nil }
+      explicit_team { nil }
+    end
 
-      record.team = FactoryBot.create(:team, sport: record.sport) unless record.team.sport_id == record.sport.id
+    player { explicit_player || association(:player, sport: sport) }
+    team { explicit_team || association(:team, sport: sport) }
+
+    before(:create) do |record, evaluator|
+      # Handle explicit associations if provided
+      if evaluator.explicit_player
+        record.player = evaluator.explicit_player
+        # Ensure the sport matches the player's sport
+        record.sport = record.player.sport if record.player.sport_id != record.sport.id
+      elsif record.player.nil? || record.player.sport_id != record.sport.id
+        # Only create new player if none exists or sport doesn't match
+        record.player = FactoryBot.create(:player, sport: record.sport)
+      end
+
+      if evaluator.explicit_team
+        record.team = evaluator.explicit_team
+        # Ensure the sport matches the team's sport
+        record.sport = record.team.sport if record.team.sport_id != record.sport.id
+      elsif record.team.nil? || record.team.sport_id != record.sport.id
+        # Only create new team if none exists or sport doesn't match
+        record.team = FactoryBot.create(:team, sport: record.sport)
+      end
+
+      # Ensure both player and team have the same sport
+      raise ArgumentError, "Player and team must belong to the same sport" if record.player && record.team && record.player.sport_id != record.team.sport_id
 
       # Check if there's an active PlayerTeam for this year
       start_date = Date.new(record.year, 1, 1)
@@ -54,37 +78,16 @@ FactoryBot.define do
     trait :with_basketball_stats do
       association :sport, :basketball
       stats { { "points" => 2000, "rebounds" => 800, "assists" => 400 } }
-
-      after(:build) do |record|
-        # Ensure player and team are from the same sport by creating new associations if needed
-        record.player = FactoryBot.create(:player, sport: record.sport) unless record.player.sport_id == record.sport.id
-
-        record.team = FactoryBot.create(:team, sport: record.sport) unless record.team.sport_id == record.sport.id
-      end
     end
 
     trait :with_football_stats do
       association :sport, :football
       stats { { "passing_yards" => 4000, "passing_touchdowns" => 25, "interceptions" => 10 } }
-
-      after(:build) do |record|
-        # Ensure player and team are from the same sport by creating new associations if needed
-        record.player = FactoryBot.create(:player, sport: record.sport) unless record.player.sport_id == record.sport.id
-
-        record.team = FactoryBot.create(:team, sport: record.sport) unless record.team.sport_id == record.sport.id
-      end
     end
 
     trait :with_baseball_stats do
       association :sport, :baseball
       stats { { "at_bats" => 500, "hits" => 150, "home_runs" => 30 } }
-
-      after(:build) do |record|
-        # Ensure player and team are from the same sport by creating new associations if needed
-        record.player = FactoryBot.create(:player, sport: record.sport) unless record.player.sport_id == record.sport.id
-
-        record.team = FactoryBot.create(:team, sport: record.sport) unless record.team.sport_id == record.sport.id
-      end
     end
 
     trait :last_year do
