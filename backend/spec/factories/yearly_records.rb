@@ -7,8 +7,9 @@ FactoryBot.define do
     games_played { 0 }
     stats { {} }
 
-    after(:create) do |record|
-      FactoryBot.create(:player_team, player: record.player, team: record.team, start_date: Time.current.beginning_of_year, end_date: nil) unless PlayerTeam.exists?(player: record.player, team: record.team)
+    before(:create) do |record|
+      start_date = Date.new(record.year, 1, 1)
+      FactoryBot.create(:player_team, player: record.player, team: record.team, start_date: start_date, end_date: nil) unless PlayerTeam.exists?(player: record.player, team: record.team)
     end
 
     after(:build) do |record|
