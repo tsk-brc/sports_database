@@ -17,7 +17,9 @@ sports_data = [
   { name: 'Major League Baseball', code: 'MLB', description: 'Professional baseball league in North America' },
   { name: 'National Basketball Association', code: 'NBA', description: 'Professional basketball league in North America' },
   { name: 'National Football League', code: 'NFL', description: 'Professional football league in North America' },
-  { name: 'Nippon Professional Baseball', code: 'NPB', description: 'Professional baseball league in Japan' }
+  { name: 'Nippon Professional Baseball', code: 'NPB', description: 'Professional baseball league in Japan' },
+  { name: 'Women\'s Tennis Association', code: 'WTA', description: 'Professional women\'s tennis tour' },
+  { name: 'Association of Tennis Professionals', code: 'ATP', description: 'Professional men\'s tennis tour' }
 ]
 
 sports_data.each do |sport_data|
@@ -31,6 +33,8 @@ mlb = Sport.find_by(code: 'MLB')
 nba = Sport.find_by(code: 'NBA')
 nfl = Sport.find_by(code: 'NFL')
 npb = Sport.find_by(code: 'NPB')
+wta = Sport.find_by(code: 'WTA')
+atp = Sport.find_by(code: 'ATP')
 
 puts "Created sports: #{Sport.pluck(:name).join(', ')}"
 
@@ -381,264 +385,33 @@ end
 
 puts "Created PlayerTeam associations"
 
-# サンプルDailyRecordデータの作成
-puts "Creating sample DailyRecord data..."
+# テニス用のチームデータ
+puts "Creating tennis teams..."
 
-# MLB選手の日次記録
-if mlb_player && mlb_team
-  DailyRecord.find_or_create_by!(player: mlb_player, team: mlb_team, sport: mlb, game_date: '2023-06-15') do |dr|
-    dr.stats = {
-      'at_bats' => 4,
-      'hits' => 2,
-      'runs' => 1,
-      'rbis' => 2,
-      'home_runs' => 1,
-      'stolen_bases' => 0,
-      'walks' => 1,
-      'strikeouts' => 0
-    }
-    dr.notes = 'Great performance with a home run'
+# WTA用の仮想チーム（実際のテニスでは個人競技だが、データベース構造の都合上チームを作成）
+wta_teams = [
+  { name: 'WTA Tour', league: 'WTA', conference: 'Professional', division: 'Women' }
+]
+
+wta_teams.each do |team_data|
+  Team.find_or_create_by!(name: team_data[:name], sport: wta) do |team|
+    team.league = team_data[:league]
+    team.conference = team_data[:conference]
+    team.division = team_data[:division]
   end
 end
 
-# NPB選手の日次記録
-if npb_player && npb_team
-  DailyRecord.find_or_create_by!(player: npb_player, team: npb_team, sport: npb, game_date: '2023-08-20') do |dr|
-    dr.stats = {
-      'innings_pitched' => 9,
-      'hits_allowed' => 3,
-      'runs_allowed' => 0,
-      'earned_runs' => 0,
-      'walks' => 1,
-      'strikeouts' => 14,
-      'wins' => 1,
-      'losses' => 0
-    }
-    dr.notes = 'Complete game shutout with 14 strikeouts'
+# ATP用の仮想チーム
+atp_teams = [
+  { name: 'ATP Tour', league: 'ATP', conference: 'Professional', division: 'Men' }
+]
+
+atp_teams.each do |team_data|
+  Team.find_or_create_by!(name: team_data[:name], sport: atp) do |team|
+    team.league = team_data[:league]
+    team.conference = team_data[:conference]
+    team.division = team_data[:division]
   end
 end
-
-# MLB選手の日次記録（山本由伸）
-if mlb_yamamoto && mlb_team_dodgers
-  DailyRecord.find_or_create_by!(player: mlb_yamamoto, team: mlb_team_dodgers, sport: mlb, game_date: '2024-04-15') do |dr|
-    dr.stats = {
-      'innings_pitched' => 6,
-      'hits_allowed' => 5,
-      'runs_allowed' => 2,
-      'earned_runs' => 2,
-      'walks' => 2,
-      'strikeouts' => 8,
-      'wins' => 1,
-      'losses' => 0
-    }
-    dr.notes = 'MLB debut game - solid performance'
-  end
-end
-
-puts "Created DailyRecord data"
-
-# サンプルYearlyRecordデータの作成
-puts "Creating sample YearlyRecord data..."
-
-# MLB選手の年次記録
-if mlb_player && mlb_team
-  YearlyRecord.find_or_create_by!(player: mlb_player, team: mlb_team, sport: mlb, year: 2023) do |yr|
-    yr.games_played = 82
-    yr.stats = {
-      'at_bats' => 308,
-      'hits' => 85,
-      'runs' => 54,
-      'rbis' => 41,
-      'home_runs' => 18,
-      'stolen_bases' => 2,
-      'walks' => 55,
-      'strikeouts' => 85
-    }
-    yr.notes = 'Solid season despite injury'
-  end
-end
-
-# NPB選手の年次記録
-if npb_player && npb_team
-  YearlyRecord.find_or_create_by!(player: npb_player, team: npb_team, sport: npb, year: 2023) do |yr|
-    yr.games_played = 23
-    yr.stats = {
-      'innings_pitched' => 164,
-      'hits_allowed' => 128,
-      'runs_allowed' => 28,
-      'earned_runs' => 25,
-      'walks' => 28,
-      'strikeouts' => 169,
-      'wins' => 16,
-      'losses' => 6,
-      'era' => 1.21,
-      'whip' => 0.88
-    }
-    yr.notes = 'Outstanding season with low ERA'
-  end
-end
-
-# MLB選手の年次記録（山本由伸）
-if mlb_yamamoto && mlb_team_dodgers
-  YearlyRecord.create!(
-    player: mlb_yamamoto,
-    team: mlb_team_dodgers,
-    sport: mlb,
-    year: 2024,
-    games_played: 15,
-    stats: {
-      'innings_pitched' => 85,
-      'hits_allowed' => 75,
-      'runs_allowed' => 35,
-      'earned_runs' => 32,
-      'walks' => 25,
-      'strikeouts' => 95,
-      'wins' => 8,
-      'losses' => 4,
-      'era' => 3.39,
-      'whip' => 1.18
-    },
-    notes: 'First MLB season - adapting to new league'
-  )
-end
-
-# NPB選手の年次記録（大谷翔平）
-if npb_ohtani && npb_team_fighters
-  YearlyRecord.create!(
-    player: npb_ohtani,
-    team: npb_team_fighters,
-    sport: npb,
-    year: 2016,
-    games_played: 140,
-    stats: {
-      # 投球成績
-      'innings_pitched' => 140,
-      'hits_allowed' => 118,
-      'runs_allowed' => 45,
-      'earned_runs' => 42,
-      'walks' => 55,
-      'strikeouts' => 174,
-      'wins' => 10,
-      'losses' => 4,
-      'era' => 2.12,
-      'whip' => 1.24,
-      # 打撃成績
-      'at_bats' => 382,
-      'hits' => 104,
-      'runs' => 65,
-      'rbis' => 44,
-      'home_runs' => 22,
-      'stolen_bases' => 7,
-      'walks' => 54,
-      'strikeouts' => 98
-    },
-    notes: 'Outstanding dual-threat season in NPB'
-  )
-end
-
-# MLB選手の年次記録（大谷翔平）
-if mlb_ohtani && mlb_team_angels
-  YearlyRecord.create!(
-    player: mlb_ohtani,
-    team: mlb_team_angels,
-    sport: mlb,
-    year: 2023,
-    games_played: 135,
-    stats: {
-      # 投球成績
-      'innings_pitched' => 132,
-      'hits_allowed' => 85,
-      'runs_allowed' => 55,
-      'earned_runs' => 51,
-      'walks' => 55,
-      'strikeouts' => 167,
-      'wins' => 10,
-      'losses' => 5,
-      'era' => 3.14,
-      'whip' => 1.06,
-      # 打撃成績
-      'at_bats' => 497,
-      'hits' => 151,
-      'runs' => 95,
-      'rbis' => 95,
-      'home_runs' => 44,
-      'stolen_bases' => 20,
-      'walks' => 91,
-      'strikeouts' => 184
-    },
-    notes: 'MVP season with outstanding dual performance'
-  )
-end
-
-# NFL選手の年次記録
-nfl_player = Player.find_by(name: 'Tom Brady')
-nfl_team = Team.find_by(name: 'Tampa Bay Buccaneers')
-if nfl_player && nfl_team
-  YearlyRecord.create!(
-    player: nfl_player,
-    team: nfl_team,
-    sport: nfl,
-    year: 2023,
-    games_played: 17,
-    stats: {
-      'passing_yards' => 4200,
-      'passing_touchdowns' => 25,
-      'passing_interceptions' => 9,
-      'rushing_yards' => 50,
-      'rushing_touchdowns' => 1,
-      'fumbles' => 3,
-      'fumbles_lost' => 1
-    },
-    notes: 'Final season with Tampa Bay Buccaneers'
-  )
-end
-
-# NFL選手の年次記録（Patrick Mahomes）
-nfl_mahomes = Player.find_by(name: 'Patrick Mahomes')
-nfl_chiefs = Team.find_by(name: 'Kansas City Chiefs')
-if nfl_mahomes && nfl_chiefs
-  YearlyRecord.create!(
-    player: nfl_mahomes,
-    team: nfl_chiefs,
-    sport: nfl,
-    year: 2023,
-    games_played: 16,
-    stats: {
-      'passing_yards' => 4800,
-      'passing_touchdowns' => 35,
-      'passing_interceptions' => 12,
-      'rushing_yards' => 150,
-      'rushing_touchdowns' => 2,
-      'fumbles' => 2,
-      'fumbles_lost' => 1
-    },
-    notes: 'Super Bowl MVP season'
-  )
-end
-
-# NFL選手の年次記録（Aaron Rodgers）
-nfl_rodgers = Player.find_by(name: 'Aaron Rodgers')
-nfl_jets = Team.find_by(name: 'New York Jets')
-if nfl_rodgers && nfl_jets
-  YearlyRecord.create!(
-    player: nfl_rodgers,
-    team: nfl_jets,
-    sport: nfl,
-    year: 2023,
-    games_played: 1,
-    stats: {
-      'passing_yards' => 0,
-      'passing_touchdowns' => 0,
-      'passing_interceptions' => 0,
-      'rushing_yards' => 0,
-      'rushing_touchdowns' => 0,
-      'fumbles' => 0,
-      'fumbles_lost' => 0
-    },
-    notes: 'Injured in first game of the season'
-  )
-end
-
-puts "Created YearlyRecord data"
 
 puts "Database seeding completed successfully!"

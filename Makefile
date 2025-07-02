@@ -1,4 +1,4 @@
-.PHONY: help setup start stop restart logs clean reset seed migrate rubocop rubocop-fix test test-prepare frontend-format frontend-lint frontend-test frontend-install frontend-reinstall
+.PHONY: help setup start stop restart logs clean reset seed migrate rubocop rubocop-fix test test-prepare frontend-format frontend-lint frontend-test frontend-install frontend-reinstall tennis-scrape tennis-scrape-test
 
 # デフォルトターゲット
 help:
@@ -22,6 +22,8 @@ help:
 	@echo "frontend-test - Run Jest test"
 	@echo "frontend-install - Install frontend dependencies"
 	@echo "frontend-reinstall - Reinstall frontend dependencies (fix rollup issues)"
+	@echo "tennis-scrape - Scrape WTA rankings from Tennis Abstract"
+	@echo "tennis-scrape-test - Test scraping without saving to database"
 
 # 初期セットアップ
 setup:
@@ -123,4 +125,14 @@ frontend-lint:
 
 # フロントエンド: Jestによるテスト
 frontend-test:
-	docker compose run --rm frontend bash -c "cd frontend && npm test" 
+	docker compose run --rm frontend bash -c "cd frontend && npm test"
+
+# テニススクレイピング: ランキングスクレイピング
+tennis-scrape:
+	@echo "🎾 Scraping WTA rankings from Tennis Abstract..."
+	docker compose run --rm backend bash -c "cd backend && bundle exec rails tennis:scrape_wta_rankings"
+
+# テニススクレイピング: テストスクレイピング（データベースに保存しない）
+tennis-scrape-test:
+	@echo "🎾 Testing WTA rankings scraping without saving to database..."
+	docker compose run --rm backend bash -c "cd backend && bundle exec rails tennis:test_scrape" 

@@ -413,6 +413,7 @@ DEPENDENCIES
   jbuilder
   kamal
   mysql2 (~> 0.5)
+  nokogiri
   propshaft
   pry-rails
   puma (>= 5.0)
