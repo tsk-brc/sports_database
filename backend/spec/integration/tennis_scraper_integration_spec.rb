@@ -2,17 +2,15 @@ require 'rails_helper'
 require 'rake'
 
 RSpec.describe 'Tennis scraper integration', type: :request do
-  before(:all) do
+  before do
     Rake.application.load_rakefile
+wta_sport
+    wta_team
   end
 
   let(:wta_sport) { create(:sport, code: 'WTA', name: 'Women\'s Tennis Association') }
   let(:wta_team) { create(:team, sport: wta_sport, name: 'WTA Tour') }
 
-  before do
-    wta_sport
-    wta_team
-  end
 
   describe 'API endpoints' do
     describe 'GET /api/tennis_scraper/status' do
@@ -43,7 +41,7 @@ RSpec.describe 'Tennis scraper integration', type: :request do
         end
       end
 
-      context 'returns status information' do
+      context 'when no ranking data exists' do
         before do
           YearlyRecord.destroy_all
         end
