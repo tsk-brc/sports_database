@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_02_150521) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_03_003551) do
   create_table "daily_records", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.bigint "team_id", null: false
