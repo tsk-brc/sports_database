@@ -9,8 +9,6 @@ RSpec.describe Api::BasketballController, type: :request do
       team2 = create(:team, name: 'Alvark Tokyo', sport: bleague)
       player1 = create(:player, name: 'LeBron James', sport: nba)
       player2 = create(:player, name: 'Yudai Baba', sport: bleague)
-      create(:player_team, player: player1, team: team1, start_date: Date.new(2023, 1, 1), end_date: Date.new(2023, 12, 31))
-      create(:player_team, player: player2, team: team2, start_date: Date.new(2023, 1, 1), end_date: Date.new(2023, 12, 31))
       create(:yearly_record, :with_basketball_stats, player: player1, team: team1, sport: nba, year: 2023)
       create(:yearly_record, :with_basketball_stats, player: player2, team: team2, sport: bleague, year: 2023)
       create(:daily_record, :with_basketball_stats, player: player1, team: team1, sport: nba, game_date: Date.new(2023, 6, 1))

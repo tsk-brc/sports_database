@@ -1,49 +1,160 @@
 FactoryBot.define do
   factory :sport do
     sequence(:name) { |n| "Sport #{n}" }
-    code { 'SP' }
+    code { 'MLB' }
 
-    after(:build) do |sport|
-      existing = Sport.find_by(code: sport.code)
-      if existing
-        sport.id = existing.id
-        sport.name = existing.name
+    trait :mlb do
+      before(:create) do |sport|
+        existing_sport = Sport.find_by(code: 'MLB')
+        if existing_sport
+          sport.id = existing_sport.id
+          sport.name = existing_sport.name
+          sport.code = existing_sport.code
+        else
+          sport.name = 'Major League Baseball'
+          sport.code = 'MLB'
+        end
       end
     end
 
-    trait :mlb do
-      sequence(:name) { |n| "Major League Baseball #{n}" }
-      code { 'MLB' }
-    end
-
     trait :npb do
-      sequence(:name) { |n| "Nippon Professional Baseball #{n}" }
-      code { 'NPB' }
+      before(:create) do |sport|
+        existing_sport = Sport.find_by(code: 'NPB')
+        if existing_sport
+          sport.id = existing_sport.id
+          sport.name = existing_sport.name
+          sport.code = existing_sport.code
+        else
+          sport.name = 'Nippon Professional Baseball'
+          sport.code = 'NPB'
+        end
+      end
     end
 
     trait :nba do
-      sequence(:name) { |n| "National Basketball Association #{n}" }
-      code { 'NBA' }
+      before(:create) do |sport|
+        existing_sport = Sport.find_by(code: 'NBA')
+        if existing_sport
+          sport.id = existing_sport.id
+          sport.name = existing_sport.name
+          sport.code = existing_sport.code
+        else
+          sport.name = 'National Basketball Association'
+          sport.code = 'NBA'
+        end
+      end
     end
 
     trait :nfl do
-      sequence(:name) { |n| "National Football League #{n}" }
-      code { 'NFL' }
+      before(:create) do |sport|
+        existing_sport = Sport.find_by(code: 'NFL')
+        if existing_sport
+          sport.id = existing_sport.id
+          sport.name = existing_sport.name
+          sport.code = existing_sport.code
+        else
+          sport.name = 'National Football League'
+          sport.code = 'NFL'
+        end
+      end
     end
 
     trait :baseball do
-      sequence(:name) { |n| "Baseball #{n}" }
-      code { 'MLB' }
+      before(:create) do |sport|
+        existing_sport = Sport.find_by(code: 'MLB')
+        if existing_sport
+          sport.id = existing_sport.id
+          sport.name = existing_sport.name
+          sport.code = existing_sport.code
+        else
+          sport.name = 'Baseball'
+          sport.code = 'MLB'
+        end
+      end
     end
 
     trait :basketball do
-      sequence(:name) { |n| "Basketball #{n}" }
-      code { 'NBA' }
+      before(:create) do |sport|
+        existing_sport = Sport.find_by(code: 'NBA')
+        if existing_sport
+          sport.id = existing_sport.id
+          sport.name = existing_sport.name
+          sport.code = existing_sport.code
+        else
+          sport.name = 'Basketball'
+          sport.code = 'NBA'
+        end
+      end
     end
 
     trait :football do
-      sequence(:name) { |n| "Football #{n}" }
-      code { 'NFL' }
+      before(:create) do |sport|
+        existing_sport = Sport.find_by(code: 'NFL')
+        if existing_sport
+          sport.id = existing_sport.id
+          sport.name = existing_sport.name
+          sport.code = existing_sport.code
+        else
+          sport.name = 'Football'
+          sport.code = 'NFL'
+        end
+      end
+    end
+
+    trait :tennis do
+      before(:create) do |sport|
+        existing_sport = Sport.find_by(code: 'ATP')
+        if existing_sport
+          sport.id = existing_sport.id
+          sport.name = existing_sport.name
+          sport.code = existing_sport.code
+        else
+          sport.name = 'Tennis'
+          sport.code = 'ATP'
+        end
+      end
+    end
+
+    trait :atp do
+      before(:create) do |sport|
+        existing_sport = Sport.find_by(code: 'ATP')
+        if existing_sport
+          sport.id = existing_sport.id
+          sport.name = existing_sport.name
+          sport.code = existing_sport.code
+        else
+          sport.name = 'ATP Tour'
+          sport.code = 'ATP'
+        end
+      end
+    end
+
+    trait :wta do
+      before(:create) do |sport|
+        existing_sport = Sport.find_by(code: 'WTA')
+        if existing_sport
+          sport.id = existing_sport.id
+          sport.name = existing_sport.name
+          sport.code = existing_sport.code
+        else
+          sport.name = 'WTA Tour'
+          sport.code = 'WTA'
+        end
+      end
+    end
+
+    trait :bleague do
+      before(:create) do |sport|
+        existing_sport = Sport.find_by(code: 'B.LEAGUE')
+        if existing_sport
+          sport.id = existing_sport.id
+          sport.name = existing_sport.name
+          sport.code = existing_sport.code
+        else
+          sport.name = 'B.LEAGUE'
+          sport.code = 'B.LEAGUE'
+        end
+      end
     end
   end
 end

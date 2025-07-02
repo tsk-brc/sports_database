@@ -8,8 +8,27 @@ FactoryBot.define do
     stats { {} }
 
     before(:create) do |record|
+      # Ensure player and team are from the same sport
+      record.player.update!(sport: record.sport) unless record.player.sport_id == record.sport.id
+      record.team.update!(sport: record.sport) unless record.team.sport_id == record.sport.id
+
+      # Check if there's an active PlayerTeam for this year
       start_date = Date.new(record.year, 1, 1)
-      FactoryBot.create(:player_team, player: record.player, team: record.team, start_date: start_date, end_date: nil) unless PlayerTeam.exists?(player: record.player, team: record.team)
+      end_date = Date.new(record.year, 12, 31)
+
+      existing_player_team = PlayerTeam.where(player: record.player, team: record.team)
+        .where('start_date <= ? AND (end_date IS NULL OR end_date >= ?)', start_date, end_date)
+        .first
+
+      unless existing_player_team
+        # Create a new PlayerTeam that covers the entire year
+        FactoryBot.create(:player_team,
+          player: record.player,
+          team: record.team,
+          start_date: start_date,
+          end_date: nil
+        )
+      end
     end
 
     after(:build) do |record|
@@ -33,16 +52,34 @@ FactoryBot.define do
     trait :with_basketball_stats do
       association :sport, :basketball
       stats { { "points" => 2000, "rebounds" => 800, "assists" => 400 } }
+
+      after(:build) do |record|
+        # Ensure player and team are from the same sport
+        record.player.update!(sport: record.sport) unless record.player.sport_id == record.sport.id
+        record.team.update!(sport: record.sport) unless record.team.sport_id == record.sport.id
+      end
     end
 
     trait :with_football_stats do
       association :sport, :football
       stats { { "passing_yards" => 4000, "passing_touchdowns" => 25, "interceptions" => 10 } }
+
+      after(:build) do |record|
+        # Ensure player and team are from the same sport
+        record.player.update!(sport: record.sport) unless record.player.sport_id == record.sport.id
+        record.team.update!(sport: record.sport) unless record.team.sport_id == record.sport.id
+      end
     end
 
     trait :with_baseball_stats do
       association :sport, :baseball
       stats { { "at_bats" => 500, "hits" => 150, "home_runs" => 30 } }
+
+      after(:build) do |record|
+        # Ensure player and team are from the same sport
+        record.player.update!(sport: record.sport) unless record.player.sport_id == record.sport.id
+        record.team.update!(sport: record.sport) unless record.team.sport_id == record.sport.id
+      end
     end
 
     trait :last_year do
