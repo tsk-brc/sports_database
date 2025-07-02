@@ -7,9 +7,11 @@ FactoryBot.define do
     games_played { 0 }
     stats { {} }
 
-    after(:build) do |record|
+    after(:create) do |record|
       FactoryBot.create(:player_team, player: record.player, team: record.team, start_date: Time.current.beginning_of_year, end_date: nil) unless PlayerTeam.exists?(player: record.player, team: record.team)
+    end
 
+    after(:build) do |record|
       # Set sport-specific default stats only if stats is empty
       if record.stats.empty?
         case record.sport&.code
