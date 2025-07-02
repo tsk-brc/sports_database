@@ -17,13 +17,20 @@ const sumStats = (
 };
 
 // 仮想化用のカスタムフック（最適化版）
-const useVirtualization = (items: any[], itemHeight: number = 400, containerHeight: number = 600) => {
+const useVirtualization = (
+  items: any[],
+  itemHeight: number = 400,
+  containerHeight: number = 600
+) => {
   const [scrollTop, setScrollTop] = useState(0);
-  
+
   const visibleItems = useMemo(() => {
     const startIndex = Math.floor(scrollTop / itemHeight);
-    const endIndex = Math.min(startIndex + Math.ceil(containerHeight / itemHeight) + 2, items.length);
-    
+    const endIndex = Math.min(
+      startIndex + Math.ceil(containerHeight / itemHeight) + 2,
+      items.length
+    );
+
     return items.slice(startIndex, endIndex).map((item, index) => ({
       ...item,
       index: startIndex + index,
@@ -31,19 +38,19 @@ const useVirtualization = (items: any[], itemHeight: number = 400, containerHeig
         position: 'absolute',
         top: (startIndex + index) * itemHeight,
         height: itemHeight,
-        width: '100%'
-      }
+        width: '100%',
+      },
     }));
   }, [items, scrollTop, itemHeight, containerHeight]);
-  
+
   const totalHeight = items.length * itemHeight;
-  
+
   return {
     visibleItems,
     totalHeight,
     onScroll: useCallback((e: React.UIEvent<HTMLDivElement>) => {
       setScrollTop(e.currentTarget.scrollTop);
-    }, [])
+    }, []),
   };
 };
 
@@ -76,27 +83,39 @@ const TennisPage: React.FC = () => {
   }, []);
 
   // プルダウン用オプション（メモ化）
-  const leagueOptions = useMemo(() => [
-    { value: 'all', label: 'すべて' },
-    { value: 'ATP', label: 'ATP' },
-    { value: 'WTA', label: 'WTA' },
-  ], []);
+  const leagueOptions = useMemo(
+    () => [
+      { value: 'all', label: 'すべて' },
+      { value: 'ATP', label: 'ATP' },
+      { value: 'WTA', label: 'WTA' },
+    ],
+    []
+  );
 
-  const sortKeyOptions = useMemo(() => [
-    { value: 'name', label: '名前順' },
-    { value: 'matches_won', label: '勝利数順' },
-    { value: 'win_percentage', label: '勝率順' },
-  ], []);
+  const sortKeyOptions = useMemo(
+    () => [
+      { value: 'name', label: '名前順' },
+      { value: 'matches_won', label: '勝利数順' },
+      { value: 'win_percentage', label: '勝率順' },
+    ],
+    []
+  );
 
-  const sortOrderOptions = useMemo(() => [
-    { value: 'desc', label: '降順' },
-    { value: 'asc', label: '昇順' },
-  ], []);
+  const sortOrderOptions = useMemo(
+    () => [
+      { value: 'desc', label: '降順' },
+      { value: 'asc', label: '昇順' },
+    ],
+    []
+  );
 
-  const periodTypeOptions = useMemo(() => [
-    { value: 'annual', label: '年度ごと' },
-    { value: 'all', label: '全期間合算' },
-  ], []);
+  const periodTypeOptions = useMemo(
+    () => [
+      { value: 'annual', label: '年度ごと' },
+      { value: 'all', label: '全期間合算' },
+    ],
+    []
+  );
 
   // フィルタリングとソートされたデータをメモ化（遅延処理）
   const displayList = useMemo(() => {
@@ -198,155 +217,164 @@ const TennisPage: React.FC = () => {
     return labels[stat] || stat;
   }, []);
 
-  const renderStats = useCallback((stats: Record<string, number | string | undefined>) => {
-    const mainStats = [
-      'matches_played',
-      'matches_won',
-      'matches_lost',
-      'win_percentage',
-      'aces',
-      'double_faults',
-      'first_serve_percentage',
-      'break_points_converted',
-      'titles',
-      'ranking_points',
-    ];
-    return (
-      <div className="stats-container">
-        <div className="stat-section">
-          <div className="stats-grid">
-            {mainStats
-              .filter((stat) => stats[stat] !== undefined)
-              .map((stat) => (
-                <div key={stat} className="stat-item">
-                  <span className="stat-label">{getStatLabel(stat)}:</span>
-                  <span className="stat-value">{stats[stat]}</span>
-                </div>
-              ))}
-          </div>
-        </div>
-      </div>
-    );
-  }, [getStatLabel]);
-
-  // 年度ごとモードのカード（メモ化）
-  const renderAnnualCard = useCallback((item: { player: Player; record: YearlyRecord }) => {
-    const { player, record } = item;
-    const identifier = `${player.player_identifier || player.id}_${record.year}`;
-    return (
-      <div key={identifier} className="player-card" role="article">
-        <div className="player-header">
-          <h3 className="player-name">{player.name}</h3>
-        </div>
-        <div className="player-info">
-          <div className="info-row">
-            <span className="label">ポジション:</span>
-            <span className="value">{player.position}</span>
-          </div>
-          <div className="info-row">
-            <span className="label">生年月日:</span>
-            <span className="value">{new Date(player.birth_date).toLocaleDateString('ja-JP')}</span>
-          </div>
-          {player.height && (
-            <div className="info-row">
-              <span className="label">身長:</span>
-              <span className="value">{player.height}cm</span>
-            </div>
-          )}
-          {player.weight && (
-            <div className="info-row">
-              <span className="label">体重:</span>
-              <span className="value">{player.weight}kg</span>
-            </div>
-          )}
-        </div>
-        <div className="league-info">
-          <div className="league-section">
-            <h4 className="league-title">{player.sport?.name}</h4>
-            {player.current_team && (
-              <div className="team-info">
-                <span className="team-name">{player.current_team.name}</span>
-                <span className="team-conference">({player.current_team.conference})</span>
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="recent-stats">
-          <h4>{record.year}年 成績</h4>
-          {renderStats(record.stats)}
-        </div>
-      </div>
-    );
-  }, [renderStats]);
-
-  // 全期間モードのカード（メモ化）
-  const renderAllCard = useCallback((item: {
-    player: Player;
-    sum: Record<string, number>;
-    records: YearlyRecord[];
-  }) => {
-    const { player, sum, records } = item;
-    const identifier = player.player_identifier || `single_${player.id}`;
-    const isExpanded = expanded[identifier];
-    return (
-      <div key={identifier} className="player-card" role="article">
-        <div className="player-header">
-          <h3 className="player-name">{player.name}</h3>
-        </div>
-        <div className="player-info">
-          <div className="info-row">
-            <span className="label">ポジション:</span>
-            <span className="value">{player.position}</span>
-          </div>
-          <div className="info-row">
-            <span className="label">生年月日:</span>
-            <span className="value">{new Date(player.birth_date).toLocaleDateString('ja-JP')}</span>
-          </div>
-          {player.height && (
-            <div className="info-row">
-              <span className="label">身長:</span>
-              <span className="value">{player.height}cm</span>
-            </div>
-          )}
-          {player.weight && (
-            <div className="info-row">
-              <span className="label">体重:</span>
-              <span className="value">{player.weight}kg</span>
-            </div>
-          )}
-        </div>
-        <div className="league-info">
-          <div className="league-section">
-            <h4 className="league-title">{player.sport?.name}</h4>
-            {player.current_team && (
-              <div className="team-info">
-                <span className="team-name">{player.current_team.name}</span>
-                <span className="team-conference">({player.current_team.conference})</span>
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="recent-stats">
-          <h4>全期間合算成績</h4>
-          {renderStats(sum)}
-          <button className="expand-btn" onClick={() => toggleExpand(identifier)}>
-            {isExpanded ? '年度別成績を折りたたむ' : '年度別成績を表示'}
-          </button>
-          {isExpanded && (
-            <div className="yearly-records-list">
-              {Array.isArray(records) &&
-                records.map((rec: YearlyRecord) => (
-                  <div key={rec.year} className="yearly-record">
-                    <h5>{rec.year}年</h5>
-                    {renderStats(rec.stats)}
+  const renderStats = useCallback(
+    (stats: Record<string, number | string | undefined>) => {
+      const mainStats = [
+        'matches_played',
+        'matches_won',
+        'matches_lost',
+        'win_percentage',
+        'aces',
+        'double_faults',
+        'first_serve_percentage',
+        'break_points_converted',
+        'titles',
+        'ranking_points',
+      ];
+      return (
+        <div className="stats-container">
+          <div className="stat-section">
+            <div className="stats-grid">
+              {mainStats
+                .filter((stat) => stats[stat] !== undefined)
+                .map((stat) => (
+                  <div key={stat} className="stat-item">
+                    <span className="stat-label">{getStatLabel(stat)}:</span>
+                    <span className="stat-value">{stats[stat]}</span>
                   </div>
                 ))}
             </div>
-          )}
+          </div>
         </div>
-      </div>
-    );
-  }, [renderStats, expanded, toggleExpand]);
+      );
+    },
+    [getStatLabel]
+  );
+
+  // 年度ごとモードのカード（メモ化）
+  const renderAnnualCard = useCallback(
+    (item: { player: Player; record: YearlyRecord }) => {
+      const { player, record } = item;
+      const identifier = `${player.player_identifier || player.id}_${record.year}`;
+      return (
+        <div key={identifier} className="player-card" role="article">
+          <div className="player-header">
+            <h3 className="player-name">{player.name}</h3>
+          </div>
+          <div className="player-info">
+            <div className="info-row">
+              <span className="label">ポジション:</span>
+              <span className="value">{player.position}</span>
+            </div>
+            <div className="info-row">
+              <span className="label">生年月日:</span>
+              <span className="value">
+                {new Date(player.birth_date).toLocaleDateString('ja-JP')}
+              </span>
+            </div>
+            {player.height && (
+              <div className="info-row">
+                <span className="label">身長:</span>
+                <span className="value">{player.height}cm</span>
+              </div>
+            )}
+            {player.weight && (
+              <div className="info-row">
+                <span className="label">体重:</span>
+                <span className="value">{player.weight}kg</span>
+              </div>
+            )}
+          </div>
+          <div className="league-info">
+            <div className="league-section">
+              <h4 className="league-title">{player.sport?.name}</h4>
+              {player.current_team && (
+                <div className="team-info">
+                  <span className="team-name">{player.current_team.name}</span>
+                  <span className="team-conference">({player.current_team.conference})</span>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="recent-stats">
+            <h4>{record.year}年 成績</h4>
+            {renderStats(record.stats)}
+          </div>
+        </div>
+      );
+    },
+    [renderStats]
+  );
+
+  // 全期間モードのカード（メモ化）
+  const renderAllCard = useCallback(
+    (item: { player: Player; sum: Record<string, number>; records: YearlyRecord[] }) => {
+      const { player, sum, records } = item;
+      const identifier = player.player_identifier || `single_${player.id}`;
+      const isExpanded = expanded[identifier];
+      return (
+        <div key={identifier} className="player-card" role="article">
+          <div className="player-header">
+            <h3 className="player-name">{player.name}</h3>
+          </div>
+          <div className="player-info">
+            <div className="info-row">
+              <span className="label">ポジション:</span>
+              <span className="value">{player.position}</span>
+            </div>
+            <div className="info-row">
+              <span className="label">生年月日:</span>
+              <span className="value">
+                {new Date(player.birth_date).toLocaleDateString('ja-JP')}
+              </span>
+            </div>
+            {player.height && (
+              <div className="info-row">
+                <span className="label">身長:</span>
+                <span className="value">{player.height}cm</span>
+              </div>
+            )}
+            {player.weight && (
+              <div className="info-row">
+                <span className="label">体重:</span>
+                <span className="value">{player.weight}kg</span>
+              </div>
+            )}
+          </div>
+          <div className="league-info">
+            <div className="league-section">
+              <h4 className="league-title">{player.sport?.name}</h4>
+              {player.current_team && (
+                <div className="team-info">
+                  <span className="team-name">{player.current_team.name}</span>
+                  <span className="team-conference">({player.current_team.conference})</span>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="recent-stats">
+            <h4>全期間合算成績</h4>
+            {renderStats(sum)}
+            <button className="expand-btn" onClick={() => toggleExpand(identifier)}>
+              {isExpanded ? '年度別成績を折りたたむ' : '年度別成績を表示'}
+            </button>
+            {isExpanded && (
+              <div className="yearly-records-list">
+                {Array.isArray(records) &&
+                  records.map((rec: YearlyRecord) => (
+                    <div key={rec.year} className="yearly-record">
+                      <h5>{rec.year}年</h5>
+                      {renderStats(rec.stats)}
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    },
+    [renderStats, expanded, toggleExpand]
+  );
 
   if (loading) {
     return (
@@ -356,7 +384,7 @@ const TennisPage: React.FC = () => {
       </div>
     );
   }
-  
+
   if (error) {
     return <div className="error">{error}</div>;
   }
@@ -367,7 +395,7 @@ const TennisPage: React.FC = () => {
         <h1>ATP & WTA 選手データベース</h1>
         <p>ATPとWTAの選手データを一覧で確認できます。</p>
       </div>
-      
+
       <div className="controls">
         <div className="filter-section">
           <label htmlFor="league-filter">リーグ:</label>
@@ -386,7 +414,7 @@ const TennisPage: React.FC = () => {
             />
           </div>
         </div>
-        
+
         <div className="search-section">
           <label htmlFor="player-search">選手名検索:</label>
           <input
@@ -402,7 +430,7 @@ const TennisPage: React.FC = () => {
             placeholder="選手名を入力..."
           />
         </div>
-        
+
         <div className="sort-section" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <label htmlFor="sort-key" style={{ marginRight: 4 }}>
             ソート:
@@ -414,7 +442,9 @@ const TennisPage: React.FC = () => {
               value={sortKeyOptions.find((opt) => opt.value === sortKey)}
               onChange={(opt) => {
                 startTransition(() => {
-                  setSortKey(opt ? (opt.value as 'name' | 'matches_won' | 'win_percentage') : 'name');
+                  setSortKey(
+                    opt ? (opt.value as 'name' | 'matches_won' | 'win_percentage') : 'name'
+                  );
                 });
               }}
               isSearchable={false}
@@ -436,7 +466,7 @@ const TennisPage: React.FC = () => {
             />
           </div>
         </div>
-        
+
         <div className="period-section">
           <label htmlFor="period-type">期間:</label>
           <div style={{ minWidth: 120, zIndex: 10 }}>
@@ -455,14 +485,14 @@ const TennisPage: React.FC = () => {
           </div>
         </div>
       </div>
-      
+
       {isPending && (
         <div className="pending-indicator">
           <div className="pending-spinner"></div>
           <span>フィルタリング中...</span>
         </div>
       )}
-      
+
       <div className="stats-summary">
         <div className="stat-item">
           <span className="stat-label">
@@ -471,13 +501,13 @@ const TennisPage: React.FC = () => {
           <span className="stat-number">{displayList.length}</span>
         </div>
       </div>
-      
-      <div 
-        className="players-grid" 
-        style={{ 
-          height: '600px', 
-          overflow: 'auto', 
-          position: 'relative' 
+
+      <div
+        className="players-grid"
+        style={{
+          height: '600px',
+          overflow: 'auto',
+          position: 'relative',
         }}
         onScroll={onScroll}
       >
@@ -486,16 +516,18 @@ const TennisPage: React.FC = () => {
             <div key={item.index} style={item.style}>
               {periodType === 'annual'
                 ? renderAnnualCard(item as { player: Player; record: YearlyRecord })
-                : renderAllCard(item as {
-                    player: Player;
-                    sum: Record<string, number>;
-                    records: YearlyRecord[];
-                  })}
+                : renderAllCard(
+                    item as {
+                      player: Player;
+                      sum: Record<string, number>;
+                      records: YearlyRecord[];
+                    }
+                  )}
             </div>
           ))}
         </div>
       </div>
-      
+
       {displayList.length === 0 && (
         <div className="no-results">条件に一致する選手が見つかりませんでした。</div>
       )}
