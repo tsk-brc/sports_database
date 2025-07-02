@@ -8,9 +8,7 @@ FactoryBot.define do
     stats { {} }
 
     after(:build) do |record|
-      unless PlayerTeam.exists?(player: record.player, team: record.team)
-        FactoryBot.create(:player_team, player: record.player, team: record.team, start_date: Time.current.beginning_of_year, end_date: nil)
-      end
+      FactoryBot.create(:player_team, player: record.player, team: record.team, start_date: Time.current.beginning_of_year, end_date: nil) unless PlayerTeam.exists?(player: record.player, team: record.team)
     end
 
     trait :with_basketball_stats do

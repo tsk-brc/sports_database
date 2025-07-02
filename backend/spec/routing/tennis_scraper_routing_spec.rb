@@ -42,4 +42,4 @@ RSpec.describe 'Tennis scraper routes', type: :routing do
       expect(api_tennis_scraper_status_path).to eq('/api/tennis_scraper/status')
     end
   end
-end 
+end

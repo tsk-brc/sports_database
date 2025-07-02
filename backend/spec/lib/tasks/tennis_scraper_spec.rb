@@ -1,22 +1,31 @@
 require 'rails_helper'
 
-RSpec.describe 'tennis scraper rake tasks' do
+RSpec.describe 'TennisScraper Rake tasks', type: :task do
   let(:wta_sport) { create(:sport, code: 'WTA', name: 'Women\'s Tennis Association') }
   let(:wta_team) { create(:team, sport: wta_sport, name: 'WTA Tour') }
+  let(:scraper_service) { instance_double(TennisScraperService) }
 
   before do
     wta_sport
     wta_team
+    allow(TennisScraperService).to receive(:new).and_return(scraper_service)
+  end
+
+  # Rakeタスクのリセット
+  after do
+    Rake::Task['tennis:scrape_wta_rankings'].reenable
+    Rake::Task['tennis:test_scrape'].reenable
+    Rake::Task['tennis:scrape_all'].reenable
   end
 
   describe 'tennis:scrape_wta_rankings' do
     context 'when scraping is successful' do
       before do
-        allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_return({
+        allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
           success: true,
           scraped_count: 100,
           saved_count: 95,
-          last_updated: Time.current
+          last_updated: Time.current,
         })
       end
 
@@ -36,9 +45,9 @@ RSpec.describe 'tennis scraper rake tasks' do
 
     context 'when scraping fails' do
       before do
-        allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_return({
+        allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
           success: false,
-          error: 'Network error'
+          error: 'Network error',
         })
       end
 
@@ -55,11 +64,11 @@ RSpec.describe 'tennis scraper rake tasks' do
   describe 'tennis:test_scrape' do
     context 'when test scraping is successful' do
       before do
-        allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_return({
+        allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
           success: true,
           scraped_count: 50,
           saved_count: 0, # Test mode doesn't save
-          last_updated: Time.current
+          last_updated: Time.current,
         })
       end
 
@@ -73,9 +82,9 @@ RSpec.describe 'tennis scraper rake tasks' do
 
     context 'when test scraping fails' do
       before do
-        allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_return({
+        allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
           success: false,
-          error: 'Test error'
+          error: 'Test error',
         })
       end
 
@@ -90,11 +99,11 @@ RSpec.describe 'tennis scraper rake tasks' do
   describe 'tennis:scrape_all' do
     context 'when both WTA and ATP scraping are successful' do
       before do
-        allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_return({
+        allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
           success: true,
           scraped_count: 100,
           saved_count: 95,
-          last_updated: Time.current
+          last_updated: Time.current,
         })
       end
 
@@ -119,9 +128,9 @@ RSpec.describe 'tennis scraper rake tasks' do
 
     context 'when WTA scraping fails' do
       before do
-        allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_return({
+        allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
           success: false,
-          error: 'WTA error'
+          error: 'WTA error',
         })
       end
 
@@ -138,11 +147,4 @@ RSpec.describe 'tennis scraper rake tasks' do
       end
     end
   end
-
-  # Rakeタスクのリセット
-  after(:each) do
-    Rake::Task['tennis:scrape_wta_rankings'].reenable
-    Rake::Task['tennis:test_scrape'].reenable
-    Rake::Task['tennis:scrape_all'].reenable
-  end
-end 
+end

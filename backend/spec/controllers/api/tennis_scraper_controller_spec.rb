@@ -4,31 +4,44 @@ RSpec.describe Api::TennisScraperController, type: :controller do
   let(:wta_sport) { create(:sport, code: 'WTA', name: 'Women\'s Tennis Association') }
   let(:wta_team) { create(:team, sport: wta_sport, name: 'WTA Tour') }
   let(:wta_player) { create(:player, sport: wta_sport, name: 'Test Player') }
+  let(:scraper_service) { instance_double(TennisScraperService) }
 
   before do
     wta_sport
     wta_team
     wta_player
+    allow(TennisScraperService).to receive(:new).and_return(scraper_service)
   end
 
   describe 'POST #scrape_wta_rankings' do
     context 'when scraping is successful' do
       before do
-        allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_return({
+        allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
           success: true,
           scraped_count: 100,
           saved_count: 95,
-          last_updated: Time.current
+          last_updated: Time.current,
         })
       end
 
-      it 'returns success response' do
+      it 'returns success response with correct status' do
         post :scrape_wta_rankings
 
         expect(response).to have_http_status(:ok)
-        json_response = JSON.parse(response.body)
+      end
+
+      it 'returns success response with correct data' do
+        post :scrape_wta_rankings
+
+        json_response = response.parsed_body
         expect(json_response['success']).to be true
         expect(json_response['message']).to eq('WTA rankings scraped successfully')
+      end
+
+      it 'returns success response with correct counts' do
+        post :scrape_wta_rankings
+
+        json_response = response.parsed_body
         expect(json_response['data']['scraped_count']).to eq(100)
         expect(json_response['data']['saved_count']).to eq(95)
         expect(json_response['data']['last_updated']).to be_present
@@ -37,9 +50,9 @@ RSpec.describe Api::TennisScraperController, type: :controller do
 
     context 'when scraping fails' do
       before do
-        allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_return({
+        allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
           success: false,
-          error: 'Network error'
+          error: 'Network error',
         })
       end
 
@@ -47,7 +60,7 @@ RSpec.describe Api::TennisScraperController, type: :controller do
         post :scrape_wta_rankings
 
         expect(response).to have_http_status(:unprocessable_entity)
-        json_response = JSON.parse(response.body)
+        json_response = response.parsed_body
         expect(json_response['success']).to be false
         expect(json_response['error']).to eq('Network error')
       end
@@ -55,20 +68,20 @@ RSpec.describe Api::TennisScraperController, type: :controller do
 
     context 'when service raises an exception' do
       before do
-        allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_raise(StandardError, 'Unexpected error')
+        allow(scraper_service).to receive(:scrape_wta_rankings).and_raise(StandardError, 'Unexpected error')
       end
 
       it 'returns internal server error' do
         post :scrape_wta_rankings
 
         expect(response).to have_http_status(:internal_server_error)
-        json_response = JSON.parse(response.body)
+        json_response = response.parsed_body
         expect(json_response['success']).to be false
         expect(json_response['error']).to include('Internal server error')
       end
     end
 
-    context 'in production environment' do
+    context 'when in production environment' do
       before do
         allow(Rails.env).to receive(:development?).and_return(false)
       end
@@ -77,14 +90,14 @@ RSpec.describe Api::TennisScraperController, type: :controller do
         post :scrape_wta_rankings
 
         expect(response).to have_http_status(:unauthorized)
-        json_response = JSON.parse(response.body)
+        json_response = response.parsed_body
         expect(json_response['error']).to eq('Unauthorized')
       end
     end
   end
 
   describe 'GET #scrape_status' do
-    let!(:yearly_record) do
+    let(:yearly_record) do
       create(:yearly_record,
         player: wta_player,
         team: wta_team,
@@ -95,16 +108,28 @@ RSpec.describe Api::TennisScraperController, type: :controller do
     end
 
     context 'when WTA sport exists' do
-      it 'returns status information' do
+      it 'returns status information with correct response' do
         get :scrape_status
 
         expect(response).to have_http_status(:ok)
-        json_response = JSON.parse(response.body)
+        json_response = response.parsed_body
         expect(json_response['success']).to be true
+      end
+
+      it 'returns status information with correct data' do
+        get :scrape_status
+
+        json_response = response.parsed_body
         expect(json_response['data']['total_wta_players']).to eq(1)
+        expect(json_response['data']['has_ranking_data']).to be true
+      end
+
+      it 'returns status information with timestamps' do
+        get :scrape_status
+
+        json_response = response.parsed_body
         expect(json_response['data']['latest_player_update']).to be_present
         expect(json_response['data']['latest_record_update']).to be_present
-        expect(json_response['data']['has_ranking_data']).to be true
       end
     end
 
@@ -117,7 +142,7 @@ RSpec.describe Api::TennisScraperController, type: :controller do
         get :scrape_status
 
         expect(response).to have_http_status(:not_found)
-        json_response = JSON.parse(response.body)
+        json_response = response.parsed_body
         expect(json_response['success']).to be false
         expect(json_response['error']).to eq('WTA sport not found')
       end
@@ -132,7 +157,7 @@ RSpec.describe Api::TennisScraperController, type: :controller do
         get :scrape_status
 
         expect(response).to have_http_status(:ok)
-        json_response = JSON.parse(response.body)
+        json_response = response.parsed_body
         expect(json_response['data']['has_ranking_data']).to be false
         expect(json_response['data']['latest_record_update']).to be_nil
       end
@@ -140,7 +165,7 @@ RSpec.describe Api::TennisScraperController, type: :controller do
   end
 
   describe 'authentication' do
-    context 'in development environment' do
+    context 'when in development environment' do
       before do
         allow(Rails.env).to receive(:development?).and_return(true)
       end
@@ -152,7 +177,7 @@ RSpec.describe Api::TennisScraperController, type: :controller do
       end
     end
 
-    context 'in production environment' do
+    context 'when in production environment' do
       before do
         allow(Rails.env).to receive(:development?).and_return(false)
       end
@@ -170,4 +195,4 @@ RSpec.describe Api::TennisScraperController, type: :controller do
       end
     end
   end
-end 
+end

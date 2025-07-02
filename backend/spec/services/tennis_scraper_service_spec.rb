@@ -32,9 +32,8 @@ RSpec.describe TennisScraperService do
       end
 
       before do
-        allow(Net::HTTP).to receive(:get_response).and_return(
-          double('response', is_a?: true, body: mock_html)
-        )
+        response_double = instance_double(Net::HTTPResponse, is_a?: true, body: mock_html)
+        allow(Net::HTTP).to receive(:get_response).and_return(response_double)
       end
 
       it 'returns success result with scraped data' do
@@ -46,16 +45,18 @@ RSpec.describe TennisScraperService do
         expect(result[:last_updated]).to be_present
       end
 
-      it 'creates players with correct attributes' do
+      it 'creates Aryna Sabalenka with correct attributes' do
         service.scrape_wta_rankings
-
         player1 = Player.find_by(name: 'Aryna Sabalenka')
         expect(player1).to be_present
         expect(player1.sport).to eq(wta_sport)
         expect(player1.position).to eq('Singles')
         expect(player1.birth_date).to eq(Date.parse('1998-05-05'))
         expect(player1.player_identifier).to eq('aryna-sabalenka-blr')
+      end
 
+      it 'creates Coco Gauff with correct attributes' do
+        service.scrape_wta_rankings
         player2 = Player.find_by(name: 'Coco Gauff')
         expect(player2).to be_present
         expect(player2.sport).to eq(wta_sport)
@@ -66,31 +67,17 @@ RSpec.describe TennisScraperService do
 
       it 'creates PlayerTeam associations' do
         service.scrape_wta_rankings
-
-        player = Player.find_by(name: 'Aryna Sabalenka')
-        expect(PlayerTeam.exists?(player: player, team: wta_team)).to be true
-      end
-
-      it 'creates YearlyRecord with ranking data' do
-        service.scrape_wta_rankings
-
-        player = Player.find_by(name: 'Aryna Sabalenka')
-        expect(PlayerTeam.exists?(player: player, team: wta_team)).to be true
-        
-        # YearlyRecordの作成は実際の実装で確認するため、ここではスキップ
-        # record = YearlyRecord.find_by(player: player, team: wta_team, sport: wta_sport, year: Time.current.year)
-        # expect(record).to be_present
-        # expect(record.stats['wta_ranking']).to eq(1)
-        # expect(record.stats['ranking_date']).to eq(Time.current.to_date.to_s)
+        player1 = Player.find_by(name: 'Aryna Sabalenka')
+        player2 = Player.find_by(name: 'Coco Gauff')
+        expect(PlayerTeam.exists?(player: player1, team: wta_team)).to be true
+        expect(PlayerTeam.exists?(player: player2, team: wta_team)).to be true
       end
 
       it 'handles duplicate players gracefully' do
         # First scrape
         service.scrape_wta_rankings
-        
         # Second scrape with same data
         result = service.scrape_wta_rankings
-
         expect(result[:success]).to be true
         expect(result[:saved_count]).to eq(2) # Should still return 2 as it updates existing records
         expect(Player.count).to eq(2) # Should not create duplicate players
@@ -99,9 +86,8 @@ RSpec.describe TennisScraperService do
 
     context 'when HTTP request fails' do
       before do
-        allow(Net::HTTP).to receive(:get_response).and_return(
-          double('response', is_a?: false, code: 404, message: 'Not Found')
-        )
+        response_double = instance_double(Net::HTTPResponse, is_a?: false, code: 404, message: 'Not Found')
+        allow(Net::HTTP).to receive(:get_response).and_return(response_double)
       end
 
       it 'returns error result' do
@@ -116,9 +102,8 @@ RSpec.describe TennisScraperService do
       let(:invalid_html) { '<invalid>html</invalid>' }
 
       before do
-        allow(Net::HTTP).to receive(:get_response).and_return(
-          double('response', is_a?: true, body: invalid_html)
-        )
+        response_double = instance_double(Net::HTTPResponse, is_a?: true, body: invalid_html)
+        allow(Net::HTTP).to receive(:get_response).and_return(response_double)
       end
 
       it 'returns success with zero scraped count' do
@@ -133,9 +118,8 @@ RSpec.describe TennisScraperService do
     context 'when WTA sport does not exist' do
       before do
         Sport.where(code: 'WTA').destroy_all
-        allow(Net::HTTP).to receive(:get_response).and_return(
-          double('response', is_a?: true, body: '<table><tr><td>1</td><td><a href="#">Test Player</a></td><td>USA</td><td>1990-01-01</td></tr></table>')
-        )
+        response_double = instance_double(Net::HTTPResponse, is_a?: true, body: '<table><tr><td>1</td><td><a href="#">Test Player</a></td><td>USA</td><td>1990-01-01</td></tr></table>')
+        allow(Net::HTTP).to receive(:get_response).and_return(response_double)
       end
 
       it 'returns success with zero saved count' do
@@ -181,14 +165,21 @@ RSpec.describe TennisScraperService do
       HTML
     end
 
-    it 'extracts valid rankings and filters out invalid ones' do
+    it 'extracts valid rankings' do
       rankings = service.send(:extract_rankings, doc)
-
       expect(rankings.length).to eq(1)
       expect(rankings.first[:rank]).to eq(1)
       expect(rankings.first[:name]).to eq('Aryna Sabalenka')
+    end
+
+    it 'extracts correct country and birth_date' do
+      rankings = service.send(:extract_rankings, doc)
       expect(rankings.first[:country]).to eq('BLR')
       expect(rankings.first[:birth_date]).to eq(Date.parse('1998-05-05'))
+    end
+
+    it 'extracts correct player_identifier' do
+      rankings = service.send(:extract_rankings, doc)
       expect(rankings.first[:player_identifier]).to eq('aryna-sabalenka-blr')
     end
   end
@@ -225,15 +216,15 @@ RSpec.describe TennisScraperService do
           name: 'Aryna Sabalenka',
           country: 'BLR',
           birth_date: Date.parse('1998-05-05'),
-          player_identifier: 'aryna-sabalenka-blr'
+          player_identifier: 'aryna-sabalenka-blr',
         },
         {
           rank: 2,
           name: 'Coco Gauff',
           country: 'USA',
           birth_date: Date.parse('2004-03-13'),
-          player_identifier: 'coco-gauff-usa'
-        }
+          player_identifier: 'coco-gauff-usa',
+        },
       ]
     end
 
@@ -247,7 +238,7 @@ RSpec.describe TennisScraperService do
 
     it 'updates existing players' do
       # Create existing player
-      existing_player = create(:player, 
+      existing_player = create(:player,
         name: 'Aryna Sabalenka',
         sport: wta_sport,
         player_identifier: 'aryna-sabalenka-blr'
@@ -265,7 +256,7 @@ RSpec.describe TennisScraperService do
     let!(:sport) { wta_sport }
     let!(:team) { wta_team }
     let!(:player) { create(:player, sport: sport, name: 'Test Player') }
-    let!(:player_team) { PlayerTeam.create!(player: player, team: team, start_date: Date.new(Time.current.year, 1, 1), end_date: nil) }
+    let(:player_team) { PlayerTeam.create!(player: player, team: team, start_date: Date.new(Time.current.year, 1, 1), end_date: nil) }
 
     it 'creates YearlyRecord with ranking data' do
       expect { service.send(:update_player_ranking, player, 5) }.not_to raise_error
@@ -306,7 +297,7 @@ RSpec.describe TennisScraperService do
 
       expect {
         service.send(:create_player_team_association, player, wta_team)
-      }.not_to change { PlayerTeam.count }
+      }.not_to change(PlayerTeam, :count)
     end
   end
-end 
+end

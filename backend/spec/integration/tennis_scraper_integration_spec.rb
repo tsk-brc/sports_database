@@ -22,8 +22,8 @@ RSpec.describe 'Tennis scraper integration', type: :request do
       end
 
       context 'when players exist' do
-        let!(:player) { create(:player, sport: wta_sport, name: 'Test Player') }
-        let!(:yearly_record) do
+        let(:player) { create(:player, sport: wta_sport, name: 'Test Player') }
+        let(:yearly_record) do
           create(:yearly_record,
             player: player,
             team: wta_team,
@@ -45,19 +45,20 @@ RSpec.describe 'Tennis scraper integration', type: :request do
     end
 
     describe 'POST /api/tennis_scraper/scrape_wta_rankings' do
-      context 'in development environment' do
+      context 'when in development environment' do
         before do
           allow(Rails.env).to receive(:development?).and_return(true)
-        end
-
-        it 'allows access without authentication' do
-          allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_return({
+          scraper_service = instance_double(TennisScraperService)
+          allow(TennisScraperService).to receive(:new).and_return(scraper_service)
+          allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
             success: true,
             scraped_count: 10,
             saved_count: 8,
-            last_updated: Time.current
+            last_updated: Time.current,
           })
+        end
 
+        it 'allows access without authentication' do
           post '/api/tennis_scraper/scrape_wta_rankings'
 
           expect(response).to have_http_status(:ok)
@@ -66,7 +67,7 @@ RSpec.describe 'Tennis scraper integration', type: :request do
         end
       end
 
-      context 'in production environment' do
+      context 'when in production environment' do
         before do
           allow(Rails.env).to receive(:development?).and_return(false)
         end
@@ -82,11 +83,13 @@ RSpec.describe 'Tennis scraper integration', type: :request do
 
   describe 'Rake task integration' do
     it 'can execute scrape_wta_rankings task' do
-      allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_return({
+      scraper_service = instance_double(TennisScraperService)
+      allow(TennisScraperService).to receive(:new).and_return(scraper_service)
+      allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
         success: true,
         scraped_count: 5,
         saved_count: 5,
-        last_updated: Time.current
+        last_updated: Time.current,
       })
 
       expect {
@@ -97,11 +100,13 @@ RSpec.describe 'Tennis scraper integration', type: :request do
     end
 
     it 'can execute test_scrape task' do
-      allow_any_instance_of(TennisScraperService).to receive(:scrape_wta_rankings).and_return({
+      scraper_service = instance_double(TennisScraperService)
+      allow(TennisScraperService).to receive(:new).and_return(scraper_service)
+      allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
         success: true,
         scraped_count: 3,
         saved_count: 0,
-        last_updated: Time.current
+        last_updated: Time.current,
       })
 
       expect {
@@ -132,26 +137,37 @@ RSpec.describe 'Tennis scraper integration', type: :request do
       HTML
     end
 
-    it 'can scrape and save real data' do
-      allow(Net::HTTP).to receive(:get_response).and_return(
-        double('response', is_a?: true, body: mock_html)
-      )
-
+    it 'can scrape and save real data: result values' do
+      response_double = instance_double(Net::HTTPResponse, is_a?: true, body: mock_html)
+      allow(Net::HTTP).to receive(:get_response).and_return(response_double)
       service = TennisScraperService.new
       result = service.scrape_wta_rankings
-
       expect(result[:success]).to be true
       expect(result[:scraped_count]).to eq(2)
       expect(result[:saved_count]).to eq(2)
+    end
 
-      # Verify data was saved
+    it 'can scrape and save real data: player and team' do
+      response_double = instance_double(Net::HTTPResponse, is_a?: true, body: mock_html)
+      allow(Net::HTTP).to receive(:get_response).and_return(response_double)
+      service = TennisScraperService.new
+      service.scrape_wta_rankings
       expect(Player.count).to eq(2)
       expect(PlayerTeam.count).to eq(2)
-      
       player = Player.find_by(name: 'Aryna Sabalenka')
       expect(player).to be_present
       expect(player.sport).to eq(wta_sport)
       expect(player.player_identifier).to eq('aryna-sabalenka-blr')
+    end
+
+    it 'handles invalid HTML gracefully' do
+      response_double = instance_double(Net::HTTPResponse, is_a?: true, body: '<invalid>html</invalid>')
+      allow(Net::HTTP).to receive(:get_response).and_return(response_double)
+      service = TennisScraperService.new
+      result = service.scrape_wta_rankings
+      expect(result[:success]).to be true
+      expect(result[:scraped_count]).to eq(0)
+      expect(result[:saved_count]).to eq(0)
     end
   end
 
@@ -166,41 +182,20 @@ RSpec.describe 'Tennis scraper integration', type: :request do
       expect(result[:error]).to include('Network error')
     end
 
-    it 'handles invalid HTML gracefully' do
-      allow(Net::HTTP).to receive(:get_response).and_return(
-        double('response', is_a?: true, body: '<invalid>html</invalid>')
-      )
-
-      service = TennisScraperService.new
-      result = service.scrape_wta_rankings
-
-      expect(result[:success]).to be true
-      expect(result[:scraped_count]).to eq(0)
-      expect(result[:saved_count]).to eq(0)
-    end
-  end
-
-  describe 'Data consistency' do
     it 'maintains data integrity across multiple scrapes' do
       mock_html = '<table><tr><td>1</td><td><a href="#">Test Player</a></td><td>USA</td><td>1990-01-01</td></tr></table>'
-      
-      allow(Net::HTTP).to receive(:get_response).and_return(
-        double('response', is_a?: true, body: mock_html)
-      )
-
+      response_double = instance_double(Net::HTTPResponse, is_a?: true, body: mock_html)
+      allow(Net::HTTP).to receive(:get_response).and_return(response_double)
       service = TennisScraperService.new
-      
       # First scrape
       result1 = service.scrape_wta_rankings
       expect(result1[:saved_count]).to eq(1)
-      
       # Second scrape (should update existing, not create duplicates)
       result2 = service.scrape_wta_rankings
       expect(result2[:saved_count]).to eq(1)
-      
       # Verify no duplicates
       expect(Player.count).to eq(1)
       expect(PlayerTeam.count).to eq(1)
     end
   end
-end 
+end
