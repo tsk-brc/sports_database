@@ -23,7 +23,7 @@ class Api::TennisScraperController < ApplicationController
         }, status: :unprocessable_entity
       end
 
-    rescue => e
+    rescue StandardError => e
       Rails.logger.error "Tennis scraper error: #{e.message}"
       render json: {
         success: false,

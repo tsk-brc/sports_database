@@ -30,7 +30,7 @@ class TennisScraperService
         last_updated: Time.current,
       }
 
-    rescue => e
+    rescue StandardError => e
       @logger.error "Error scraping WTA rankings: #{e.message}"
       { success: false, error: e.message }
     end
@@ -48,7 +48,7 @@ class TennisScraperService
       @logger.error "HTTP request failed: #{response.code} #{response.message}"
       nil
     end
-  rescue => e
+  rescue StandardError => e
     @logger.error "Error fetching page: #{e.message}"
     nil
   end
@@ -86,7 +86,7 @@ class TennisScraperService
           player_identifier: generate_player_identifier(player_name, country),
         }
 
-      rescue => e
+      rescue StandardError => e
         @logger.warn "Error parsing row: #{e.message}"
         next
       end
@@ -146,7 +146,7 @@ class TennisScraperService
           @logger.warn "Failed to save player #{ranking_data[:name]}: #{player.errors.full_messages}"
         end
 
-      rescue => e
+      rescue StandardError => e
         @logger.error "Error saving player #{ranking_data[:name]}: #{e.message}"
       end
     end
