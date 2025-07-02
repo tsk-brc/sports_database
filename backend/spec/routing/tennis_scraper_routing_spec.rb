@@ -35,11 +35,11 @@ RSpec.describe 'Tennis scraper routes', type: :routing do
 
   describe 'route helpers' do
     it 'generates the correct path for scrape_wta_rankings' do
-      expect(scrape_wta_rankings_api_tennis_scraper_index_path).to eq('/api/tennis_scraper/scrape_wta_rankings')
+      expect(api_tennis_scraper_scrape_wta_rankings_path).to eq('/api/tennis_scraper/scrape_wta_rankings')
     end
 
     it 'generates the correct path for scrape_status' do
-      expect(status_api_tennis_scraper_index_path).to eq('/api/tennis_scraper/status')
+      expect(api_tennis_scraper_status_path).to eq('/api/tennis_scraper/status')
     end
   end
 end 
