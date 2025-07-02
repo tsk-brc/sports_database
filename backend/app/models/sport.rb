@@ -39,7 +39,7 @@ class Sport < ApplicationRecord
         returning: %w(break_points_converted break_points_faced break_point_conversion_rate),
         games_detail: %w(service_games_won return_games_won),
         tiebreaks: %w(tiebreaks_won tiebreaks_lost),
-        achievements: %w(titles finals_reached ranking_points atp_ranking wta_ranking),
+        achievements: %w(titles finals_reached ranking_points atp_ranking wta_ranking ranking_date),
       }
     else
       {}

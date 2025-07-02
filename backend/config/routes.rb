@@ -23,5 +23,9 @@ Rails.application.routes.draw do
         get 'related/:identifier', to: 'players#related'
       end
     end
+    
+    # Tennis scraper routes
+    post 'tennis_scraper/scrape_wta_rankings', to: 'tennis_scraper#scrape_wta_rankings'
+    get 'tennis_scraper/status', to: 'tennis_scraper#scrape_status'
   end
 end

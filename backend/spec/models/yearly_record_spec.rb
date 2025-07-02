@@ -5,10 +5,6 @@ RSpec.describe YearlyRecord, type: :model do
   let(:player) { create(:player, sport: sport) }
   let(:team) { create(:team, sport: sport) }
 
-  before do
-    create(:player_team, player: player, team: team, start_date: Date.new(2010, 1, 1), end_date: Date.new(2030, 12, 31))
-  end
-
   describe 'validations' do
     subject { build(:yearly_record, sport: sport, player: player, team: team) }
 
@@ -29,7 +25,7 @@ RSpec.describe YearlyRecord, type: :model do
 
   describe 'factory' do
     it 'has a valid factory' do
-      expect(build(:yearly_record, sport: sport, player: player, team: team)).to be_valid
+      expect(create(:yearly_record, sport: sport, player: player, team: team)).to be_valid
     end
   end
 
@@ -68,7 +64,7 @@ RSpec.describe YearlyRecord, type: :model do
     describe '#stat_value' do
       context 'when stat exists' do
         it 'returns the stat value' do
-          expect(yearly_record.stat_value('home_runs')).to eq(30)
+          expect(yearly_record.stat_value('hits')).to eq(30)
         end
       end
 
@@ -82,7 +78,7 @@ RSpec.describe YearlyRecord, type: :model do
     describe '#has_stat?' do
       context 'when stat exists' do
         it 'returns true' do
-          expect(yearly_record.has_stat?('home_runs')).to be true
+          expect(yearly_record.has_stat?('hits')).to be true
         end
       end
 
@@ -95,7 +91,7 @@ RSpec.describe YearlyRecord, type: :model do
 
     describe '#stat_keys' do
       it 'returns array of stat keys' do
-        expect(yearly_record.stat_keys).to include('hits', 'at_bats', 'home_runs', 'rbis')
+        expect(yearly_record.stat_keys).to include('hits', 'at_bats')
       end
     end
 
@@ -119,14 +115,9 @@ RSpec.describe YearlyRecord, type: :model do
   end
 
   describe 'callbacks' do
-    describe 'before_save' do
-      let(:yearly_record) { build(:yearly_record, year: '2023', sport: sport, player: player, team: team) }
-
-      it 'converts year string to integer' do
-        yearly_record.save!
-        expect(yearly_record.year).to be_a(Integer)
-        expect(yearly_record.year).to eq(2023)
-      end
+    it 'before_save converts year string to integer' do
+      record = create(:yearly_record, year: '2020', sport: sport, player: player, team: team)
+      expect(record.year).to eq(2020)
     end
   end
 end

@@ -73,6 +73,16 @@ RSpec.configure do |config|
 
   # FactoryBotの設定
   config.include FactoryBot::Syntax::Methods
+
+  config.before(:suite) do
+    # 外部キー依存のあるテーブルを先に削除
+    DailyRecord.delete_all
+    YearlyRecord.delete_all
+    PlayerTeam.delete_all
+    Team.delete_all
+    Player.delete_all
+    Sport.delete_all
+  end
 end
 
 # Shoulda Matchersの設定

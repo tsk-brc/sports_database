@@ -79,7 +79,7 @@ RSpec.describe Player, type: :model do
   describe 'callbacks' do
     describe 'before_save' do
       it 'strips whitespace from name' do
-        player = build(:player, name: '  John Doe  ')
+        player = build(:player, name: '  John Doe  ', sport: create(:sport, :mlb))
         player.save!
         expect(player.name).to eq('John Doe')
       end

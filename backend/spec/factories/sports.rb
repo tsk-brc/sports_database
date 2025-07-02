@@ -1,49 +1,61 @@
 FactoryBot.define do
   factory :sport do
     sequence(:name) { |n| "Sport #{n}" }
-    code { 'SP' }
-
-    after(:build) do |sport|
-      existing = Sport.find_by(code: sport.code)
-      if existing
-        sport.id = existing.id
-        sport.name = existing.name
-      end
-    end
+    code { 'MLB' }
 
     trait :mlb do
-      sequence(:name) { |n| "Major League Baseball #{n}" }
+      name { 'Major League Baseball' }
       code { 'MLB' }
     end
 
     trait :npb do
-      sequence(:name) { |n| "Nippon Professional Baseball #{n}" }
+      name { 'Nippon Professional Baseball' }
       code { 'NPB' }
     end
 
     trait :nba do
-      sequence(:name) { |n| "National Basketball Association #{n}" }
+      name { 'National Basketball Association' }
       code { 'NBA' }
     end
 
     trait :nfl do
-      sequence(:name) { |n| "National Football League #{n}" }
+      name { 'National Football League' }
       code { 'NFL' }
     end
 
     trait :baseball do
-      sequence(:name) { |n| "Baseball #{n}" }
+      name { 'Baseball' }
       code { 'MLB' }
     end
 
     trait :basketball do
-      sequence(:name) { |n| "Basketball #{n}" }
+      name { 'Basketball' }
       code { 'NBA' }
     end
 
     trait :football do
-      sequence(:name) { |n| "Football #{n}" }
+      name { 'Football' }
       code { 'NFL' }
+    end
+
+    trait :tennis do
+      name { 'Tennis' }
+      code { 'ATP' }
+    end
+
+    trait :atp do
+      name { 'ATP Tour' }
+      code { 'ATP' }
+    end
+
+    trait :wta do
+      name { 'WTA Tour' }
+      code { 'WTA' }
+    end
+
+    trait :bleague do
+      name { 'B.LEAGUE' }
+      code { 'B.LEAGUE' }
     end
   end
 end
