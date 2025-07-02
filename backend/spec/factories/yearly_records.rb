@@ -8,9 +8,11 @@ FactoryBot.define do
     stats { {} }
 
     before(:create) do |record|
-      # Ensure player and team are from the same sport
-      record.player.update!(sport: record.sport) unless record.player.sport_id == record.sport.id
-      record.team.update!(sport: record.sport) unless record.team.sport_id == record.sport.id
+      # Ensure player and team are from the same sport by creating new associations if needed
+      # This avoids mutating existing records and maintains test isolation
+      record.player = FactoryBot.create(:player, sport: record.sport) unless record.player.sport_id == record.sport.id
+
+      record.team = FactoryBot.create(:team, sport: record.sport) unless record.team.sport_id == record.sport.id
 
       # Check if there's an active PlayerTeam for this year
       start_date = Date.new(record.year, 1, 1)
@@ -54,9 +56,10 @@ FactoryBot.define do
       stats { { "points" => 2000, "rebounds" => 800, "assists" => 400 } }
 
       after(:build) do |record|
-        # Ensure player and team are from the same sport
-        record.player.update!(sport: record.sport) unless record.player.sport_id == record.sport.id
-        record.team.update!(sport: record.sport) unless record.team.sport_id == record.sport.id
+        # Ensure player and team are from the same sport by creating new associations if needed
+        record.player = FactoryBot.create(:player, sport: record.sport) unless record.player.sport_id == record.sport.id
+
+        record.team = FactoryBot.create(:team, sport: record.sport) unless record.team.sport_id == record.sport.id
       end
     end
 
@@ -65,9 +68,10 @@ FactoryBot.define do
       stats { { "passing_yards" => 4000, "passing_touchdowns" => 25, "interceptions" => 10 } }
 
       after(:build) do |record|
-        # Ensure player and team are from the same sport
-        record.player.update!(sport: record.sport) unless record.player.sport_id == record.sport.id
-        record.team.update!(sport: record.sport) unless record.team.sport_id == record.sport.id
+        # Ensure player and team are from the same sport by creating new associations if needed
+        record.player = FactoryBot.create(:player, sport: record.sport) unless record.player.sport_id == record.sport.id
+
+        record.team = FactoryBot.create(:team, sport: record.sport) unless record.team.sport_id == record.sport.id
       end
     end
 
@@ -76,9 +80,10 @@ FactoryBot.define do
       stats { { "at_bats" => 500, "hits" => 150, "home_runs" => 30 } }
 
       after(:build) do |record|
-        # Ensure player and team are from the same sport
-        record.player.update!(sport: record.sport) unless record.player.sport_id == record.sport.id
-        record.team.update!(sport: record.sport) unless record.team.sport_id == record.sport.id
+        # Ensure player and team are from the same sport by creating new associations if needed
+        record.player = FactoryBot.create(:player, sport: record.sport) unless record.player.sport_id == record.sport.id
+
+        record.team = FactoryBot.create(:team, sport: record.sport) unless record.team.sport_id == record.sport.id
       end
     end
 
