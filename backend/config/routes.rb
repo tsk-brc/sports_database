@@ -25,9 +25,7 @@ Rails.application.routes.draw do
     end
     
     # Tennis scraper routes
-    namespace :tennis_scraper do
-      post 'scrape_wta_rankings', to: 'tennis_scraper#scrape_wta_rankings'
-      get 'status', to: 'tennis_scraper#scrape_status'
-    end
+    post 'tennis_scraper/scrape_wta_rankings', to: 'tennis_scraper#scrape_wta_rankings'
+    get 'tennis_scraper/status', to: 'tennis_scraper#scrape_status'
   end
 end

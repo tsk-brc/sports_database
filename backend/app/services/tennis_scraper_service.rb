@@ -131,11 +131,17 @@ class TennisScraperService
         if player.save
           saved_count += 1
           
-          # PlayerTeamの関連付けを作成
-          create_player_team_association(player, wta_sport.teams.first)
-          
-          # ランキング情報をstatsとして保存
-          update_player_ranking(player, ranking_data[:rank])
+          # テニス用のチームを取得（WTA Tour または ATP Tour）
+          team = wta_sport.teams.first
+          if team
+            # PlayerTeamの関連付けを作成
+            create_player_team_association(player, team)
+            
+            # ランキング情報をstatsとして保存
+            update_player_ranking(player, ranking_data[:rank])
+          else
+            @logger.warn "No team found for WTA sport, skipping team association for player #{ranking_data[:name]}"
+          end
         else
           @logger.warn "Failed to save player #{ranking_data[:name]}: #{player.errors.full_messages}"
         end
