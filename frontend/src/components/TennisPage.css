@@ -110,11 +110,12 @@
 }
 
 .players-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  display: block;
   gap: 20px;
   will-change: scroll-position;
   -webkit-overflow-scrolling: touch;
+  padding: 0;
+  margin: 0;
 }
 
 .players-grid > div {
@@ -132,6 +133,9 @@
     box-shadow 0.2s ease;
   contain: layout style paint;
   will-change: transform;
+  margin-bottom: 20px;
+  height: calc(100% - 20px);
+  box-sizing: border-box;
 }
 
 .player-card:hover {
@@ -341,6 +345,22 @@
   background: #f8f9fa;
   border-radius: 8px;
   border: 1px solid #e1e5e9;
+}
+
+.performance-notice {
+  text-align: center;
+  padding: 15px;
+  margin-bottom: 20px;
+  background: #e3f2fd;
+  border: 1px solid #2196f3;
+  border-radius: 8px;
+  color: #1976d2;
+  font-size: 0.9rem;
+}
+
+.performance-notice p {
+  margin: 0;
+  font-weight: 500;
 }
 
 .expand-btn {

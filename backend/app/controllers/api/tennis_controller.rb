@@ -19,10 +19,10 @@ class Api::TennisController < ApplicationController
                   .where(sports: { code: [ 'ATP', 'WTA' ] })
                   .order(:league, :conference, :name)
 
-      # 年次記録を一括取得（最新3年分に制限）
+      # 年次記録を一括取得（すべての年度データを取得）
+      # Note: Removed 3-year limit to allow access to all historical data
       yearly_records = YearlyRecord.joins(:sport)
                                   .where(sports: { code: [ 'ATP', 'WTA' ] })
-                                  .where('year >= ?', 3.years.ago.year)
                                   .includes(:player, :team)
                                   .order(year: :desc)
 
@@ -35,7 +35,7 @@ class Api::TennisController < ApplicationController
 
       # PlayerTeamデータを一括取得（現在のチーム情報用）
       current_player_teams = PlayerTeam.includes(:team)
-                                      .where('end_date IS NULL OR end_date >= ?', Date.current)
+                                      .where('end_date IS NULL OR end_date >= ?', Time.zone.current)
                                       .order(:player_id, :start_date)
 
       # 選手データを効率的に処理

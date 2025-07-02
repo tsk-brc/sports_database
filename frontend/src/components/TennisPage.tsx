@@ -1,4 +1,21 @@
-import React, { useState, useEffect, useMemo, useCallback, useTransition } from 'react';
+/**
+ * TennisPage Component
+ *
+ * This component displays ATP & WTA tennis player data with the following features:
+ * - No artificial limits on data display (removed 100-item limit)
+ * - Virtual scrolling for optimal performance with large datasets
+ * - Filtering by league (ATP/WTA)
+ * - Search functionality
+ * - Sorting by various statistics
+ * - Annual and all-time period views
+ *
+ * Performance optimizations:
+ * - Virtual scrolling renders only visible items
+ * - Memoized calculations for filtering and sorting
+ * - Efficient data processing with useMemo and useCallback
+ */
+
+import React, { useState, useEffect, useMemo, useCallback, useTransition, useRef } from 'react';
 import Select from 'react-select';
 import { tennisApi } from '../services/api';
 import type { TennisPlayerData, Player, YearlyRecord } from '../types';
@@ -16,43 +33,9 @@ const sumStats = (
   return result;
 };
 
-// 仮想化用のカスタムフック（最適化版）
-const useVirtualization = (
-  items: any[],
-  itemHeight: number = 400,
-  containerHeight: number = 600
-) => {
-  const [scrollTop, setScrollTop] = useState(0);
-
-  const visibleItems = useMemo(() => {
-    const startIndex = Math.floor(scrollTop / itemHeight);
-    const endIndex = Math.min(
-      startIndex + Math.ceil(containerHeight / itemHeight) + 2,
-      items.length
-    );
-
-    return items.slice(startIndex, endIndex).map((item, index) => ({
-      ...item,
-      index: startIndex + index,
-      style: {
-        position: 'absolute',
-        top: (startIndex + index) * itemHeight,
-        height: itemHeight,
-        width: '100%',
-      },
-    }));
-  }, [items, scrollTop, itemHeight, containerHeight]);
-
-  const totalHeight = items.length * itemHeight;
-
-  return {
-    visibleItems,
-    totalHeight,
-    onScroll: useCallback((e: React.UIEvent<HTMLDivElement>) => {
-      setScrollTop(e.currentTarget.scrollTop);
-    }, []),
-  };
-};
+// 仮想スクロール用の設定
+const ITEM_HEIGHT = 400; // 各カードの推定高さ
+const WINDOW_SIZE = 10; // 一度にレンダリングするアイテム数
 
 const TennisPage: React.FC = () => {
   const [data, setData] = useState<TennisPlayerData | null>(null);
@@ -65,6 +48,8 @@ const TennisPage: React.FC = () => {
   const [periodType, setPeriodType] = useState<'all' | 'annual'>('annual');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [isPending, startTransition] = useTransition();
+  const [scrollTop, setScrollTop] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -121,8 +106,6 @@ const TennisPage: React.FC = () => {
   const displayList = useMemo(() => {
     if (!data) return [];
 
-    // 初期表示時は最初の100件のみ処理
-    const maxInitialItems = 100;
     let filtered: any[] = [];
 
     if (periodType === 'annual') {
@@ -164,7 +147,7 @@ const TennisPage: React.FC = () => {
         });
     }
 
-    // ソート（初期表示時は制限）
+    // ソート
     const sorted = filtered.sort((a, b) => {
       if (sortKey === 'name') {
         return a.player.name.localeCompare(b.player.name) * (sortOrder === 'asc' ? 1 : -1);
@@ -175,12 +158,33 @@ const TennisPage: React.FC = () => {
       }
     });
 
-    // 初期表示時は制限
-    return sorted.slice(0, maxInitialItems);
+    // すべてのデータを返す（制限なし）
+    return sorted;
   }, [data, selectedLeague, searchTerm, sortKey, sortOrder, periodType]);
 
-  // 仮想化の設定
-  const { visibleItems, totalHeight, onScroll } = useVirtualization(displayList, 400, 600);
+  // 仮想スクロール用の表示アイテムを計算
+  const visibleItems = useMemo(() => {
+    if (!displayList.length) return [];
+
+    const startIndex = Math.floor(scrollTop / ITEM_HEIGHT);
+    const endIndex = Math.min(startIndex + WINDOW_SIZE, displayList.length);
+
+    return displayList.slice(startIndex, endIndex).map((item, index) => ({
+      ...item,
+      index: startIndex + index,
+    }));
+  }, [displayList, scrollTop]);
+
+  // スクロールハンドラー
+  const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    const scrollTop = e.currentTarget.scrollTop;
+    setScrollTop(scrollTop);
+  }, []);
+
+  // コンテナの高さを計算
+  const containerHeight = useMemo(() => {
+    return displayList.length * ITEM_HEIGHT;
+  }, [displayList.length]);
 
   const toggleExpand = useCallback((identifier: string) => {
     setExpanded((prev) => ({ ...prev, [identifier]: !prev[identifier] }));
@@ -500,31 +504,56 @@ const TennisPage: React.FC = () => {
           </span>
           <span className="stat-number">{displayList.length}</span>
         </div>
+        {displayList.length > 100 && (
+          <div className="stat-item">
+            <span className="stat-label">仮想スクロール</span>
+            <span className="stat-number">有効</span>
+          </div>
+        )}
       </div>
+
+      {displayList.length > 1000 && (
+        <div className="performance-notice">
+          <p>大量のデータを処理中です。仮想スクロールにより最適化されています。</p>
+        </div>
+      )}
 
       <div
         className="players-grid"
+        ref={containerRef}
+        onScroll={handleScroll}
         style={{
           height: '600px',
-          overflow: 'auto',
+          overflowY: 'auto',
           position: 'relative',
         }}
-        onScroll={onScroll}
       >
-        <div style={{ height: totalHeight, position: 'relative' }}>
-          {visibleItems.map((item) => (
-            <div key={item.index} style={item.style}>
-              {periodType === 'annual'
-                ? renderAnnualCard(item as { player: Player; record: YearlyRecord })
-                : renderAllCard(
-                    item as {
-                      player: Player;
-                      sum: Record<string, number>;
-                      records: YearlyRecord[];
-                    }
-                  )}
-            </div>
-          ))}
+        <div style={{ height: containerHeight, position: 'relative' }}>
+          {visibleItems.map((item) => {
+            const top = item.index * ITEM_HEIGHT;
+            return (
+              <div
+                key={item.index}
+                style={{
+                  position: 'absolute',
+                  top: top,
+                  left: 0,
+                  right: 0,
+                  height: ITEM_HEIGHT,
+                }}
+              >
+                {periodType === 'annual'
+                  ? renderAnnualCard(item as { player: Player; record: YearlyRecord })
+                  : renderAllCard(
+                      item as {
+                        player: Player;
+                        sum: Record<string, number>;
+                        records: YearlyRecord[];
+                      }
+                    )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
