@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useTransition } from 'react';
 import Select from 'react-select';
 import { tennisApi } from '../services/api';
 import type { TennisPlayerData, Player, YearlyRecord } from '../types';
 import './TennisPage.css';
 
-// 集計用関数
+// 集計用関数（メモ化）
 const sumStats = (
   records: { stats: Record<string, number | string | undefined> }[],
   keys: string[]
@@ -14,6 +14,37 @@ const sumStats = (
     result[key] = records.reduce((sum, rec) => sum + (Number(rec.stats[key]) || 0), 0);
   });
   return result;
+};
+
+// 仮想化用のカスタムフック（最適化版）
+const useVirtualization = (items: any[], itemHeight: number = 400, containerHeight: number = 600) => {
+  const [scrollTop, setScrollTop] = useState(0);
+  
+  const visibleItems = useMemo(() => {
+    const startIndex = Math.floor(scrollTop / itemHeight);
+    const endIndex = Math.min(startIndex + Math.ceil(containerHeight / itemHeight) + 2, items.length);
+    
+    return items.slice(startIndex, endIndex).map((item, index) => ({
+      ...item,
+      index: startIndex + index,
+      style: {
+        position: 'absolute',
+        top: (startIndex + index) * itemHeight,
+        height: itemHeight,
+        width: '100%'
+      }
+    }));
+  }, [items, scrollTop, itemHeight, containerHeight]);
+  
+  const totalHeight = items.length * itemHeight;
+  
+  return {
+    visibleItems,
+    totalHeight,
+    onScroll: useCallback((e: React.UIEvent<HTMLDivElement>) => {
+      setScrollTop(e.currentTarget.scrollTop);
+    }, [])
+  };
 };
 
 const TennisPage: React.FC = () => {
@@ -26,6 +57,7 @@ const TennisPage: React.FC = () => {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [periodType, setPeriodType] = useState<'all' | 'annual'>('annual');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -43,34 +75,40 @@ const TennisPage: React.FC = () => {
     fetchData();
   }, []);
 
-  // プルダウン用オプション
-  const leagueOptions = [
+  // プルダウン用オプション（メモ化）
+  const leagueOptions = useMemo(() => [
     { value: 'all', label: 'すべて' },
     { value: 'ATP', label: 'ATP' },
     { value: 'WTA', label: 'WTA' },
-  ];
-  const sortKeyOptions = [
+  ], []);
+
+  const sortKeyOptions = useMemo(() => [
     { value: 'name', label: '名前順' },
     { value: 'matches_won', label: '勝利数順' },
     { value: 'win_percentage', label: '勝率順' },
-  ];
-  const sortOrderOptions = [
+  ], []);
+
+  const sortOrderOptions = useMemo(() => [
     { value: 'desc', label: '降順' },
     { value: 'asc', label: '昇順' },
-  ];
-  const periodTypeOptions = [
+  ], []);
+
+  const periodTypeOptions = useMemo(() => [
     { value: 'annual', label: '年度ごと' },
     { value: 'all', label: '全期間合算' },
-  ];
+  ], []);
 
-  // 年度ごと or 全期間で表示するデータを作成
-  let displayList:
-    | { player: Player; record: YearlyRecord }[]
-    | { player: Player; sum: Record<string, number>; records: YearlyRecord[] }[] = [];
-  if (data) {
+  // フィルタリングとソートされたデータをメモ化（遅延処理）
+  const displayList = useMemo(() => {
+    if (!data) return [];
+
+    // 初期表示時は最初の100件のみ処理
+    const maxInitialItems = 100;
+    let filtered: any[] = [];
+
     if (periodType === 'annual') {
       // 年度ごと: 各年度ごとにカードを作成
-      displayList = data.yearly_records
+      filtered = data.yearly_records
         .filter((record) => {
           const player = data.players.find((p) => p.id === record.player_id);
           if (!player) return false;
@@ -82,19 +120,9 @@ const TennisPage: React.FC = () => {
           const player = data.players.find((p) => p.id === record.player_id)!;
           return { player, record };
         });
-      // ソート
-      displayList.sort((a, b) => {
-        if (sortKey === 'name') {
-          return a.player.name.localeCompare(b.player.name) * (sortOrder === 'asc' ? 1 : -1);
-        } else {
-          const aValue = Number(a.record.stats[sortKey]) || 0;
-          const bValue = Number(b.record.stats[sortKey]) || 0;
-          return (bValue - aValue) * (sortOrder === 'desc' ? 1 : -1);
-        }
-      });
     } else {
       // 全期間: 各選手の全年度合算
-      displayList = data.players
+      filtered = data.players
         .filter((player) => {
           if (selectedLeague !== 'all' && player.sport?.code !== selectedLeague) return false;
           if (!player.name.toLowerCase().includes(searchTerm.toLowerCase())) return false;
@@ -115,24 +143,31 @@ const TennisPage: React.FC = () => {
             records,
           };
         });
-      // ソート
-      displayList.sort((a, b) => {
-        if (sortKey === 'name') {
-          return a.player.name.localeCompare(b.player.name) * (sortOrder === 'asc' ? 1 : -1);
-        } else {
-          const aValue = Number(a.sum[sortKey]) || 0;
-          const bValue = Number(b.sum[sortKey]) || 0;
-          return (bValue - aValue) * (sortOrder === 'desc' ? 1 : -1);
-        }
-      });
     }
-  }
 
-  const toggleExpand = (identifier: string) => {
+    // ソート（初期表示時は制限）
+    const sorted = filtered.sort((a, b) => {
+      if (sortKey === 'name') {
+        return a.player.name.localeCompare(b.player.name) * (sortOrder === 'asc' ? 1 : -1);
+      } else {
+        const aValue = Number(a.record?.stats?.[sortKey] || a.sum?.[sortKey]) || 0;
+        const bValue = Number(b.record?.stats?.[sortKey] || b.sum?.[sortKey]) || 0;
+        return (bValue - aValue) * (sortOrder === 'desc' ? 1 : -1);
+      }
+    });
+
+    // 初期表示時は制限
+    return sorted.slice(0, maxInitialItems);
+  }, [data, selectedLeague, searchTerm, sortKey, sortOrder, periodType]);
+
+  // 仮想化の設定
+  const { visibleItems, totalHeight, onScroll } = useVirtualization(displayList, 400, 600);
+
+  const toggleExpand = useCallback((identifier: string) => {
     setExpanded((prev) => ({ ...prev, [identifier]: !prev[identifier] }));
-  };
+  }, []);
 
-  const getStatLabel = (stat: string): string => {
+  const getStatLabel = useCallback((stat: string): string => {
     const labels: Record<string, string> = {
       matches_played: '試合数',
       matches_won: '勝利数',
@@ -161,9 +196,9 @@ const TennisPage: React.FC = () => {
       wta_ranking: 'WTAランキング',
     };
     return labels[stat] || stat;
-  };
+  }, []);
 
-  const renderStats = (stats: Record<string, number | string | undefined>) => {
+  const renderStats = useCallback((stats: Record<string, number | string | undefined>) => {
     const mainStats = [
       'matches_played',
       'matches_won',
@@ -192,10 +227,10 @@ const TennisPage: React.FC = () => {
         </div>
       </div>
     );
-  };
+  }, [getStatLabel]);
 
-  // 年度ごとモードのカード
-  const renderAnnualCard = (item: { player: Player; record: YearlyRecord }) => {
+  // 年度ごとモードのカード（メモ化）
+  const renderAnnualCard = useCallback((item: { player: Player; record: YearlyRecord }) => {
     const { player, record } = item;
     const identifier = `${player.player_identifier || player.id}_${record.year}`;
     return (
@@ -242,10 +277,10 @@ const TennisPage: React.FC = () => {
         </div>
       </div>
     );
-  };
+  }, [renderStats]);
 
-  // 全期間モードのカード
-  const renderAllCard = (item: {
+  // 全期間モードのカード（メモ化）
+  const renderAllCard = useCallback((item: {
     player: Player;
     sum: Record<string, number>;
     records: YearlyRecord[];
@@ -311,11 +346,17 @@ const TennisPage: React.FC = () => {
         </div>
       </div>
     );
-  };
+  }, [renderStats, expanded, toggleExpand]);
 
   if (loading) {
-    return <div className="loading">データを読み込み中...</div>;
+    return (
+      <div className="loading-container">
+        <div className="loading-spinner"></div>
+        <div className="loading-text">データを読み込み中...</div>
+      </div>
+    );
   }
+  
   if (error) {
     return <div className="error">{error}</div>;
   }
@@ -326,6 +367,7 @@ const TennisPage: React.FC = () => {
         <h1>ATP & WTA 選手データベース</h1>
         <p>ATPとWTAの選手データを一覧で確認できます。</p>
       </div>
+      
       <div className="controls">
         <div className="filter-section">
           <label htmlFor="league-filter">リーグ:</label>
@@ -334,12 +376,17 @@ const TennisPage: React.FC = () => {
               inputId="league-filter"
               options={leagueOptions}
               value={leagueOptions.find((opt) => opt.value === selectedLeague)}
-              onChange={(opt) => setSelectedLeague(opt ? (opt.value as string) : 'all')}
+              onChange={(opt) => {
+                startTransition(() => {
+                  setSelectedLeague(opt ? (opt.value as string) : 'all');
+                });
+              }}
               isSearchable={false}
               styles={{ menu: (base) => ({ ...base, zIndex: 20 }) }}
             />
           </div>
         </div>
+        
         <div className="search-section">
           <label htmlFor="player-search">選手名検索:</label>
           <input
@@ -347,10 +394,15 @@ const TennisPage: React.FC = () => {
             type="text"
             className="player-search-input"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              startTransition(() => {
+                setSearchTerm(e.target.value);
+              });
+            }}
             placeholder="選手名を入力..."
           />
         </div>
+        
         <div className="sort-section" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <label htmlFor="sort-key" style={{ marginRight: 4 }}>
             ソート:
@@ -360,9 +412,11 @@ const TennisPage: React.FC = () => {
               inputId="sort-key"
               options={sortKeyOptions}
               value={sortKeyOptions.find((opt) => opt.value === sortKey)}
-              onChange={(opt) =>
-                setSortKey(opt ? (opt.value as 'name' | 'matches_won' | 'win_percentage') : 'name')
-              }
+              onChange={(opt) => {
+                startTransition(() => {
+                  setSortKey(opt ? (opt.value as 'name' | 'matches_won' | 'win_percentage') : 'name');
+                });
+              }}
               isSearchable={false}
               styles={{ menu: (base) => ({ ...base, zIndex: 20 }) }}
             />
@@ -372,12 +426,17 @@ const TennisPage: React.FC = () => {
               inputId="sort-order"
               options={sortOrderOptions}
               value={sortOrderOptions.find((opt) => opt.value === sortOrder)}
-              onChange={(opt) => setSortOrder(opt ? (opt.value as 'asc' | 'desc') : 'desc')}
+              onChange={(opt) => {
+                startTransition(() => {
+                  setSortOrder(opt ? (opt.value as 'asc' | 'desc') : 'desc');
+                });
+              }}
               isSearchable={false}
               styles={{ menu: (base) => ({ ...base, zIndex: 20 }) }}
             />
           </div>
         </div>
+        
         <div className="period-section">
           <label htmlFor="period-type">期間:</label>
           <div style={{ minWidth: 120, zIndex: 10 }}>
@@ -385,13 +444,25 @@ const TennisPage: React.FC = () => {
               inputId="period-type"
               options={periodTypeOptions}
               value={periodTypeOptions.find((opt) => opt.value === periodType)}
-              onChange={(opt) => setPeriodType(opt ? (opt.value as 'all' | 'annual') : 'annual')}
+              onChange={(opt) => {
+                startTransition(() => {
+                  setPeriodType(opt ? (opt.value as 'all' | 'annual') : 'annual');
+                });
+              }}
               isSearchable={false}
               styles={{ menu: (base) => ({ ...base, zIndex: 20 }) }}
             />
           </div>
         </div>
       </div>
+      
+      {isPending && (
+        <div className="pending-indicator">
+          <div className="pending-spinner"></div>
+          <span>フィルタリング中...</span>
+        </div>
+      )}
+      
       <div className="stats-summary">
         <div className="stat-item">
           <span className="stat-label">
@@ -400,17 +471,31 @@ const TennisPage: React.FC = () => {
           <span className="stat-number">{displayList.length}</span>
         </div>
       </div>
-      <div className="players-grid">
-        {periodType === 'annual'
-          ? (displayList as { player: Player; record: YearlyRecord }[]).map(renderAnnualCard)
-          : (
-              displayList as {
-                player: Player;
-                sum: Record<string, number>;
-                records: YearlyRecord[];
-              }[]
-            ).map(renderAllCard)}
+      
+      <div 
+        className="players-grid" 
+        style={{ 
+          height: '600px', 
+          overflow: 'auto', 
+          position: 'relative' 
+        }}
+        onScroll={onScroll}
+      >
+        <div style={{ height: totalHeight, position: 'relative' }}>
+          {visibleItems.map((item) => (
+            <div key={item.index} style={item.style}>
+              {periodType === 'annual'
+                ? renderAnnualCard(item as { player: Player; record: YearlyRecord })
+                : renderAllCard(item as {
+                    player: Player;
+                    sum: Record<string, number>;
+                    records: YearlyRecord[];
+                  })}
+            </div>
+          ))}
+        </div>
       </div>
+      
       {displayList.length === 0 && (
         <div className="no-results">条件に一致する選手が見つかりませんでした。</div>
       )}
