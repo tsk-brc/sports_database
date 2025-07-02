@@ -35,7 +35,7 @@ class Api::TennisController < ApplicationController
 
       # PlayerTeamデータを一括取得（現在のチーム情報用）
       current_player_teams = PlayerTeam.includes(:team)
-                                      .where('end_date IS NULL OR end_date >= ?', Time.zone.current)
+                                      .where('end_date IS NULL OR end_date >= ?', Time.zone.today)
                                       .order(:player_id, :start_date)
 
       # 選手データを効率的に処理
