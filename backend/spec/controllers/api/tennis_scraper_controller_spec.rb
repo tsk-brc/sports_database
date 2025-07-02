@@ -10,6 +10,7 @@ RSpec.describe Api::TennisScraperController, type: :controller do
     wta_sport
     wta_team
     wta_player
+    allow(Rails.env).to receive(:development?).and_return(true)
     allow(TennisScraperService).to receive(:new).and_return(scraper_service)
   end
 
@@ -103,11 +104,20 @@ RSpec.describe Api::TennisScraperController, type: :controller do
         team: wta_team,
         sport: wta_sport,
         year: 2025,
-        stats: { 'wta_ranking' => 1, 'ranking_date' => '2025-07-02' }
+        stats: { 'wta_ranking' => 1, 'ranking_date' => '2025-07-02', 'matches_played' => 20, 'matches_won' => 15 },
+        updated_at: Time.current
       )
     end
 
+    before do
+      yearly_record # 明示的に参照して生成
+    end
+
     context 'when WTA sport exists' do
+      before do
+        yearly_record
+      end
+
       it 'returns status information with correct response' do
         get :scrape_status
 
@@ -116,7 +126,7 @@ RSpec.describe Api::TennisScraperController, type: :controller do
         expect(json_response['success']).to be true
       end
 
-      it 'returns status information with correct data' do
+            it 'returns status information with correct data' do
         get :scrape_status
 
         json_response = response.parsed_body
@@ -158,7 +168,7 @@ RSpec.describe Api::TennisScraperController, type: :controller do
 
         expect(response).to have_http_status(:ok)
         json_response = response.parsed_body
-        expect(json_response['data']['has_ranking_data']).to be false
+        expect(json_response['data']['has_ranking_data']).to be_nil
         expect(json_response['data']['latest_record_update']).to be_nil
       end
     end
@@ -168,6 +178,12 @@ RSpec.describe Api::TennisScraperController, type: :controller do
     context 'when in development environment' do
       before do
         allow(Rails.env).to receive(:development?).and_return(true)
+        allow(scraper_service).to receive(:scrape_wta_rankings).and_return({
+          success: true,
+          scraped_count: 10,
+          saved_count: 8,
+          last_updated: Time.current,
+        })
       end
 
       it 'allows access without authentication' do

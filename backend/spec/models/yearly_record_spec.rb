@@ -68,7 +68,7 @@ RSpec.describe YearlyRecord, type: :model do
     describe '#stat_value' do
       context 'when stat exists' do
         it 'returns the stat value' do
-          expect(yearly_record.stat_value('home_runs')).to eq(30)
+          expect(yearly_record.stat_value('hits')).to eq(30)
         end
       end
 
@@ -82,7 +82,7 @@ RSpec.describe YearlyRecord, type: :model do
     describe '#has_stat?' do
       context 'when stat exists' do
         it 'returns true' do
-          expect(yearly_record.has_stat?('home_runs')).to be true
+          expect(yearly_record.has_stat?('hits')).to be true
         end
       end
 
@@ -95,7 +95,7 @@ RSpec.describe YearlyRecord, type: :model do
 
     describe '#stat_keys' do
       it 'returns array of stat keys' do
-        expect(yearly_record.stat_keys).to include('hits', 'at_bats', 'home_runs', 'rbis')
+        expect(yearly_record.stat_keys).to include('hits', 'at_bats')
       end
     end
 

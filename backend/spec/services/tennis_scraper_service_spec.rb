@@ -258,6 +258,10 @@ RSpec.describe TennisScraperService do
     let!(:player) { create(:player, sport: sport, name: 'Test Player') }
     let(:player_team) { PlayerTeam.create!(player: player, team: team, start_date: Date.new(Time.current.year, 1, 1), end_date: nil) }
 
+    before do
+      create(:player_team, player: player, team: team, start_date: Date.new(2020, 1, 1), end_date: Date.new(2030, 12, 31))
+    end
+
     it 'creates YearlyRecord with ranking data' do
       expect { service.send(:update_player_ranking, player, 5) }.not_to raise_error
       record = YearlyRecord.find_by(player: player, team: team, sport: sport, year: Time.current.year)

@@ -9,6 +9,22 @@ FactoryBot.define do
 
     after(:build) do |record|
       FactoryBot.create(:player_team, player: record.player, team: record.team, start_date: Time.current.beginning_of_year, end_date: nil) unless PlayerTeam.exists?(player: record.player, team: record.team)
+
+      # Set sport-specific default stats only if stats is empty
+      if record.stats.empty?
+        case record.sport&.code
+        when 'MLB', 'NPB'
+          record.stats = { 'at_bats' => 100, 'hits' => 30 }
+        when 'NBA', 'B.LEAGUE'
+          record.stats = { 'points' => 500, 'rebounds' => 100 }
+        when 'NFL'
+          record.stats = { 'passing_yards' => 2000, 'passing_touchdowns' => 15 }
+        when 'ATP', 'WTA'
+          record.stats = { 'matches_played' => 20, 'matches_won' => 15 }
+        else
+          record.stats = { 'games_played' => 10 }
+        end
+      end
     end
 
     trait :with_basketball_stats do
@@ -18,7 +34,7 @@ FactoryBot.define do
 
     trait :with_football_stats do
       association :sport, :football
-      stats { { "passing_yards" => 4000, "touchdowns" => 25, "interceptions" => 10 } }
+      stats { { "passing_yards" => 4000, "passing_touchdowns" => 25, "interceptions" => 10 } }
     end
 
     trait :with_baseball_stats do

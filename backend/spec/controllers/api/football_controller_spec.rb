@@ -7,7 +7,7 @@ RSpec.describe Api::FootballController, type: :controller do
     let!(:nfl_player) { create(:player, sport: nfl_sport, name: 'Patrick Mahomes', position: 'QB') }
     let(:nfl_player_team) { create(:player_team, player: nfl_player, team: nfl_team, start_date: '2017-01-01', end_date: nil) }
     let(:nfl_record) {
-      create(:yearly_record, :with_football_stats, player: nfl_player, team: nfl_team, sport: nfl_sport, year: 2023, games_played: 16, stats: {
+      create(:yearly_record, player: nfl_player, team: nfl_team, sport: nfl_sport, year: 2023, games_played: 16, stats: {
         'passing_yards' => 4800,
         'passing_attempts' => 650,
         'passing_completions' => 420,
@@ -15,7 +15,6 @@ RSpec.describe Api::FootballController, type: :controller do
         'interceptions' => 12,
         'rushing_yards' => 150,
         'rushing_attempts' => 50,
-        'rushing_touchdowns' => 2,
       })
     }
 

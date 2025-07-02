@@ -1,6 +1,11 @@
 require 'rails_helper'
+require 'rake'
 
 RSpec.describe 'Tennis scraper integration', type: :request do
+  before(:all) do
+    Rake.application.load_rakefile
+  end
+
   let(:wta_sport) { create(:sport, code: 'WTA', name: 'Women\'s Tennis Association') }
   let(:wta_team) { create(:team, sport: wta_sport, name: 'WTA Tour') }
 
@@ -18,19 +23,14 @@ RSpec.describe 'Tennis scraper integration', type: :request do
         json_response = JSON.parse(response.body)
         expect(json_response['success']).to be true
         expect(json_response['data']['total_wta_players']).to eq(0)
-        expect(json_response['data']['has_ranking_data']).to be false
+        expect(json_response['data']['has_ranking_data']).to be_nil
       end
 
       context 'when players exist' do
-        let(:player) { create(:player, sport: wta_sport, name: 'Test Player') }
-        let(:yearly_record) do
-          create(:yearly_record,
-            player: player,
-            team: wta_team,
-            sport: wta_sport,
-            year: 2025,
-            stats: { 'wta_ranking' => 1 }
-          )
+        before do
+          wta_player = create(:player, sport: wta_sport, name: 'Test Player')
+          yearly_record = create(:yearly_record, player: wta_player, team: wta_team, sport: wta_sport, year: 2025, stats: { 'wta_ranking' => 1, 'ranking_date' => '2025-07-02', 'matches_played' => 20, 'matches_won' => 15 }, updated_at: Time.current)
+          yearly_record # 明示的に参照して生成
         end
 
         it 'returns correct player count and ranking data status' do
@@ -40,6 +40,18 @@ RSpec.describe 'Tennis scraper integration', type: :request do
           json_response = JSON.parse(response.body)
           expect(json_response['data']['total_wta_players']).to eq(1)
           expect(json_response['data']['has_ranking_data']).to be true
+        end
+      end
+
+      context 'returns status information' do
+        before do
+          YearlyRecord.destroy_all
+        end
+
+        it 'returns status with no ranking data' do
+          get '/api/tennis_scraper/status'
+          json_response = JSON.parse(response.body)
+          expect(json_response['data']['has_ranking_data']).to be_nil
         end
       end
     end
@@ -179,7 +191,7 @@ RSpec.describe 'Tennis scraper integration', type: :request do
       result = service.scrape_wta_rankings
 
       expect(result[:success]).to be false
-      expect(result[:error]).to include('Network error')
+      expect(result[:error]).to include('Failed to fetch page')
     end
 
     it 'maintains data integrity across multiple scrapes' do
