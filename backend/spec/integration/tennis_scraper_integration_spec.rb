@@ -20,8 +20,8 @@ wta_sport
         expect(response).to have_http_status(:ok)
         json_response = JSON.parse(response.body)
         expect(json_response['success']).to be true
-        expect(json_response['data']['total_wta_players']).to eq(0)
-        expect(json_response['data']['has_ranking_data']).to be_nil
+        expect(json_response['data']['wta']['total_players']).to eq(0)
+        expect(json_response['data']['wta']['has_ranking_data']).to be_nil
       end
 
       context 'when players exist' do
@@ -36,8 +36,8 @@ wta_sport
 
           expect(response).to have_http_status(:ok)
           json_response = JSON.parse(response.body)
-          expect(json_response['data']['total_wta_players']).to eq(1)
-          expect(json_response['data']['has_ranking_data']).to be true
+          expect(json_response['data']['wta']['total_players']).to eq(1)
+          expect(json_response['data']['wta']['has_ranking_data']).to be true
         end
       end
 
@@ -49,7 +49,7 @@ wta_sport
         it 'returns status with no ranking data' do
           get '/api/tennis_scraper/status'
           json_response = JSON.parse(response.body)
-          expect(json_response['data']['has_ranking_data']).to be_nil
+          expect(json_response['data']['wta']['has_ranking_data']).to be_nil
         end
       end
     end

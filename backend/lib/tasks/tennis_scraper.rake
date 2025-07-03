@@ -17,6 +17,24 @@ namespace :tennis do
     end
   end
 
+  desc 'Scrape ATP rankings from Tennis Abstract'
+  task scrape_atp_rankings: :environment do
+    puts 'Starting ATP rankings scrape...'
+
+    scraper = TennisScraperService.new
+    result = scraper.scrape_atp_rankings
+
+    if result[:success]
+      puts '✅ Scraping completed successfully!'
+      puts "📊 Scraped #{result[:scraped_count]} players"
+      puts "💾 Saved #{result[:saved_count]} players to database"
+      puts "🕒 Last updated: #{result[:last_updated]}"
+    else
+      puts "❌ Scraping failed: #{result[:error]}"
+      exit 1
+    end
+  end
+
   desc 'Scrape both ATP and WTA rankings'
   task scrape_all: :environment do
     puts 'Starting tennis rankings scrape...'
@@ -32,9 +50,16 @@ namespace :tennis do
       puts "❌ WTA failed: #{wta_result[:error]}"
     end
 
-    # TODO: ATPランキングのスクレイピングも追加予定
+    # ATPランキングのスクレイピング
     puts "\n--- ATP Rankings ---"
-    puts '⚠️  ATP scraping not implemented yet'
+    atp_scraper = TennisScraperService.new
+    atp_result = atp_scraper.scrape_atp_rankings
+
+    if atp_result[:success]
+      puts "✅ ATP: #{atp_result[:saved_count]} players saved"
+    else
+      puts "❌ ATP failed: #{atp_result[:error]}"
+    end
 
     puts "\n🎾 Tennis scraping completed!"
   end
@@ -45,6 +70,21 @@ namespace :tennis do
 
     scraper = TennisScraperService.new
     result = scraper.scrape_wta_rankings
+
+    if result[:success]
+      puts '✅ Test successful!'
+      puts "📊 Would scrape #{result[:scraped_count]} players"
+    else
+      puts "❌ Test failed: #{result[:error]}"
+    end
+  end
+
+  desc 'Test ATP scraping without saving to database'
+  task test_atp_scrape: :environment do
+    puts 'Testing ATP rankings scrape (dry run)...'
+
+    scraper = TennisScraperService.new
+    result = scraper.scrape_atp_rankings
 
     if result[:success]
       puts '✅ Test successful!'

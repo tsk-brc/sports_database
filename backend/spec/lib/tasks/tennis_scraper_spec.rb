@@ -82,7 +82,9 @@ RSpec.describe 'TennisScraper Rake tasks', type: :task do
   describe 'tennis:scrape_all' do
     context 'when both WTA and ATP scraping are successful' do
       before do
-        allow(TennisScraperService).to receive(:new).and_return(instance_double(TennisScraperService, scrape_wta_rankings: { success: true, scraped_count: 100, saved_count: 95, last_updated: Time.current }))
+        scraper = instance_double(TennisScraperService)
+        allow(scraper).to receive_messages(scrape_wta_rankings: { success: true, scraped_count: 100, saved_count: 95, last_updated: Time.current }, scrape_atp_rankings: { success: true, scraped_count: 150, saved_count: 140, last_updated: Time.current })
+        allow(TennisScraperService).to receive(:new).and_return(scraper)
       end
 
       it 'executes WTA scraping successfully' do
@@ -91,10 +93,10 @@ RSpec.describe 'TennisScraper Rake tasks', type: :task do
         }.to output(/✅ WTA: 95 players saved/).to_stdout
       end
 
-      it 'outputs ATP not implemented message' do
+      it 'executes ATP scraping successfully' do
         expect {
           Rake::Task['tennis:scrape_all'].invoke
-        }.to output(/⚠️  ATP scraping not implemented yet/).to_stdout
+        }.to output(/✅ ATP: 140 players saved/).to_stdout
       end
 
       it 'outputs completion message' do
@@ -106,7 +108,9 @@ RSpec.describe 'TennisScraper Rake tasks', type: :task do
 
     context 'when WTA scraping fails' do
       before do
-        allow(TennisScraperService).to receive(:new).and_return(instance_double(TennisScraperService, scrape_wta_rankings: { success: false, error: 'WTA error' }))
+        scraper = instance_double(TennisScraperService)
+        allow(scraper).to receive_messages(scrape_wta_rankings: { success: false, error: 'WTA error' }, scrape_atp_rankings: { success: true, scraped_count: 150, saved_count: 140, last_updated: Time.current })
+        allow(TennisScraperService).to receive(:new).and_return(scraper)
       end
 
       it 'outputs WTA error message' do
