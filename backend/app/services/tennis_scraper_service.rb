@@ -4,6 +4,7 @@ require 'net/http'
 
 class TennisScraperService
   WTA_RANKINGS_URL = 'https://tennisabstract.com/reports/wtaRankings.html'
+  ATP_RANKINGS_URL = 'https://tennisabstract.com/reports/atpRankings.html'
 
   def initialize
     @logger = Rails.logger
@@ -21,7 +22,7 @@ class TennisScraperService
       rankings = extract_rankings(doc)
 
       # データベースへの保存
-      saved_count = save_rankings_to_database(rankings)
+      saved_count = save_rankings_to_database(rankings, 'WTA')
 
       {
         success: true,
@@ -32,6 +33,33 @@ class TennisScraperService
 
     rescue StandardError => e
       @logger.error "Error scraping WTA rankings: #{e.message}"
+      { success: false, error: e.message }
+    end
+  end
+
+  def scrape_atp_rankings
+    begin
+      @logger.info "Starting ATP rankings scrape from #{ATP_RANKINGS_URL}"
+
+      # ページの取得
+      doc = fetch_page(ATP_RANKINGS_URL)
+      return { success: false, error: 'Failed to fetch page' } unless doc
+
+      # ランキングデータの抽出
+      rankings = extract_rankings(doc)
+
+      # データベースへの保存
+      saved_count = save_rankings_to_database(rankings, 'ATP')
+
+      {
+        success: true,
+        scraped_count: rankings.length,
+        saved_count: saved_count,
+        last_updated: Time.current,
+      }
+
+    rescue StandardError => e
+      @logger.error "Error scraping ATP rankings: #{e.message}"
       { success: false, error: e.message }
     end
   end
@@ -107,9 +135,9 @@ class TennisScraperService
     "#{name.downcase.gsub(/\s+/, '-')}-#{country.downcase}"
   end
 
-  def save_rankings_to_database(rankings)
-    wta_sport = Sport.find_by(code: 'WTA')
-    return 0 unless wta_sport
+  def save_rankings_to_database(rankings, sport_code)
+    sport = Sport.find_by(code: sport_code)
+    return 0 unless sport
 
     saved_count = 0
 
@@ -118,7 +146,7 @@ class TennisScraperService
         # 既存の選手を検索または新規作成
         player = Player.find_or_initialize_by(
           player_identifier: ranking_data[:player_identifier],
-          sport: wta_sport
+          sport: sport
         )
 
         # 選手情報の更新
@@ -132,7 +160,7 @@ class TennisScraperService
           saved_count += 1
 
           # テニス用のチームを取得（WTA Tour または ATP Tour）
-          team = wta_sport.teams.first
+          team = sport.teams.first
           if team
             # PlayerTeamの関連付けを作成
             create_player_team_association(player, team)
@@ -140,7 +168,7 @@ class TennisScraperService
             # ランキング情報をstatsとして保存
             update_player_ranking(player, ranking_data[:rank])
           else
-            @logger.warn "No team found for WTA sport, skipping team association for player #{ranking_data[:name]}"
+            @logger.warn "No team found for #{sport_code} sport, skipping team association for player #{ranking_data[:name]}"
           end
         else
           @logger.warn "Failed to save player #{ranking_data[:name]}: #{player.errors.full_messages}"

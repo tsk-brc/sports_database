@@ -130,16 +130,16 @@ RSpec.describe Api::TennisScraperController, type: :controller do
         get :scrape_status
 
         json_response = response.parsed_body
-        expect(json_response['data']['total_wta_players']).to eq(1)
-        expect(json_response['data']['has_ranking_data']).to be true
+        expect(json_response['data']['wta']['total_players']).to eq(1)
+        expect(json_response['data']['wta']['has_ranking_data']).to be true
       end
 
       it 'returns status information with timestamps' do
         get :scrape_status
 
         json_response = response.parsed_body
-        expect(json_response['data']['latest_player_update']).to be_present
-        expect(json_response['data']['latest_record_update']).to be_present
+        expect(json_response['data']['wta']['latest_player_update']).to be_present
+        expect(json_response['data']['wta']['latest_record_update']).to be_present
       end
     end
 
@@ -154,7 +154,7 @@ RSpec.describe Api::TennisScraperController, type: :controller do
         expect(response).to have_http_status(:not_found)
         json_response = response.parsed_body
         expect(json_response['success']).to be false
-        expect(json_response['error']).to eq('WTA sport not found')
+        expect(json_response['error']).to eq('No tennis sports found')
       end
     end
 
@@ -168,8 +168,8 @@ RSpec.describe Api::TennisScraperController, type: :controller do
 
         expect(response).to have_http_status(:ok)
         json_response = response.parsed_body
-        expect(json_response['data']['has_ranking_data']).to be_nil
-        expect(json_response['data']['latest_record_update']).to be_nil
+        expect(json_response['data']['wta']['has_ranking_data']).to be_nil
+        expect(json_response['data']['wta']['latest_record_update']).to be_nil
       end
     end
   end
