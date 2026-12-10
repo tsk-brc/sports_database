@@ -6,7 +6,7 @@ RUN npm install
 COPY frontend .
 
 # バックエンド用（Ruby on Rails）
-FROM ruby:3.2 AS backend
+FROM ruby:4.0 AS backend
 RUN apt-get update -qq && apt-get install -y curl
 WORKDIR /app
 COPY backend/Gemfile* ./backend/
@@ -15,7 +15,7 @@ RUN gem install bundler && bundle install || true
 WORKDIR /app
 
 # 実行用イメージ
-FROM ruby:3.2
+FROM ruby:4.0
 # Node.js公式リポジトリから20.xをインストール
 RUN apt-get update -qq && apt-get install -y curl && \
     curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
