@@ -20,7 +20,7 @@ class Api::TennisScraperController < ApplicationController
         render json: {
           success: false,
           error: result[:error],
-        }, status: :unprocessable_entity
+        }, status: :unprocessable_content
       end
 
     rescue StandardError => e
@@ -51,7 +51,7 @@ class Api::TennisScraperController < ApplicationController
         render json: {
           success: false,
           error: result[:error],
-        }, status: :unprocessable_entity
+        }, status: :unprocessable_content
       end
 
     rescue StandardError => e

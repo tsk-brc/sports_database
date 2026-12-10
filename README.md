@@ -4,7 +4,7 @@ MLB、NPB、NBA、NFLの選手・チーム・記録を管理するスポーツ�
 
 ## 🏗️ アーキテクチャ
 
-- **Backend**: Ruby on Rails 8.0.2 + MySQL 8.0
+- **Backend**: Ruby 4.0 + Ruby on Rails 8.0.5.2 + MySQL 8.0
 - **Frontend**: React + TypeScript + Vite
 - **Database**: MySQL 8.0
 - **Container**: Docker + Docker Compose
@@ -197,7 +197,7 @@ docker-compose exec backend bash -c "cd backend && bundle exec rubocop"
 #### RuboCop設定
 
 - 設定ファイル: `backend/.rubocop.yml`
-- 対象言語: Ruby 3.2
+- 対象言語: Ruby 4.0
 - スタイル: Rails準拠
 - 除外ファイル: `db/`, `config/`, `vendor/`, `node_modules/`, `tmp/`, `log/`, `storage/`
 
@@ -331,8 +331,8 @@ docker-compose exec frontend npm test
 ## 📚 技術スタック
 
 ### Backend
-- Ruby 3.2.8
-- Rails 8.0.2
+- Ruby 4.0.10
+- Rails 8.0.5.2
 - MySQL 8.0
 - Puma
 - Bundler

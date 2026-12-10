@@ -12,7 +12,7 @@ class Api::PlayersController < ApplicationController
   end
   def show
     player = Player.includes(:sport, :teams, :player_teams, :yearly_records, :daily_records)
-                   .find(params[:id])
+                   .find(params.expect(:id))
 
     player_data = player.as_json(include: [ :sport ])
     player_data['current_team'] = player.current_team&.as_json
